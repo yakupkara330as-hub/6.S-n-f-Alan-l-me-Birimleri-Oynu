@@ -34,10 +34,10 @@
       top: 0;
       left: 0;
       right: 0;
-      padding: 14px 18px 0 18px;
+      padding: 14px 16px 0 16px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       pointer-events: none;
       z-index: 10;
     }
@@ -55,8 +55,37 @@
       height: 30px;
       filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
     }
-    #settingsBtn {
+    .top-right-btns {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       pointer-events: auto;
+    }
+    #noAdsBtn {
+      background: linear-gradient(180deg, #ff5b5b 0%, #d92626 100%);
+      border: 2px solid #ffd24d;
+      border-radius: 10px;
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease;
+    }
+    #noAdsBtn:active {
+      transform: scale(0.92);
+    }
+    #noAdsBtn.vip {
+      background: linear-gradient(180deg, #f7b818 0%, #d98a00 100%);
+      border-color: #fff3b0;
+      color: #1b244a;
+    }
+    #settingsBtn {
       background: none;
       border: none;
       padding: 4px;
@@ -114,23 +143,23 @@
       margin-right: 8px;
     }
 
-    /* Ayarlar Modalı */
-    #settingsOverlay {
+    /* Ortak Modal Altyapısı */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(10, 15, 35, 0.65);
+      background: rgba(10, 15, 35, 0.68);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 30;
       padding: 20px;
     }
-    #settingsOverlay.open {
+    .modal-overlay.open {
       display: flex;
     }
-    .settings-card {
+    .modal-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 345px;
       background: #6180eb;
       border-radius: 22px;
       padding: 16px 14px 18px 14px;
@@ -138,9 +167,9 @@
       position: relative;
       color: #fff;
     }
-    .settings-header {
+    .modal-header {
       text-align: center;
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 800;
       margin-bottom: 14px;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
@@ -153,17 +182,19 @@
       background: none;
       border: none;
       color: #c2d4ff;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       cursor: pointer;
       line-height: 1;
     }
-    .settings-inner {
+    .modal-inner {
       background: #3d4ba8;
       border-radius: 16px;
       padding: 18px 14px;
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.25);
     }
+
+    /* Ayarlar İçi */
     .toggles-row {
       display: flex;
       justify-content: space-around;
@@ -258,14 +289,14 @@
     }
     .menu-btn {
       width: 100%;
-      height: 54px;
+      height: 52px;
       border: none;
       border-radius: 12px;
       display: flex;
       align-items: center;
       padding: 0 20px;
       gap: 16px;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       color: #ffffff;
       cursor: pointer;
@@ -284,10 +315,77 @@
       box-shadow: 0 4px 0 #4f556e, inset 0 2px 0 rgba(255, 255, 255, 0.3);
     }
     .menu-btn svg {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       fill: #ffffff;
       flex-shrink: 0;
+    }
+
+    /* Reklam Engelleme Penceresi (99,98 TL) */
+    .noads-hero {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .noads-price {
+      font-size: 34px;
+      font-weight: 900;
+      color: #ffe24a;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+      margin: 4px 0;
+    }
+    .noads-sub {
+      font-size: 12px;
+      color: #c7d5ff;
+      font-weight: 600;
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f0f4ff;
+      line-height: 1.35;
+    }
+    .check-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #36d41c;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    #buyNoAdsBtn {
+      width: 100%;
+      height: 56px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f7b818 0%, #df940b 100%);
+      box-shadow: 0 5px 0 #a86b04, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s ease;
+    }
+    #buyNoAdsBtn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #a86b04;
     }
 
     /* Oyun Sonu Ekranı */
@@ -341,20 +439,20 @@
       line-height: 1;
     }
     #reviveBtn {
-      width: 250px;
+      width: 255px;
       height: 58px;
       border: none;
       border-radius: 14px;
       background: linear-gradient(180deg, #42d923 0%, #24b314 100%);
       box-shadow: 0 5px 0 #167a0b, 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.35);
       color: #fff;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 16px;
       text-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
     }
@@ -363,7 +461,7 @@
       box-shadow: 0 2px 0 #167a0b;
     }
     #playAgainBtn {
-      width: 250px;
+      width: 255px;
       height: 64px;
       border: none;
       border-radius: 14px;
@@ -384,7 +482,7 @@
       fill: #ffffff;
     }
 
-    /* Tam Ekran Reklam Penceresi (Ödüllü / Geçiş) */
+    /* Tam Ekran Reklam Penceresi */
     #adOverlay {
       position: fixed;
       inset: 0;
@@ -464,7 +562,8 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 50;
+      z-index: 70;
+      white-space: nowrap;
     }
     #toast.show {
       opacity: 1;
@@ -486,11 +585,22 @@
       <span id="highScoreText">0</span>
     </div>
 
-    <button id="settingsBtn" aria-label="Settings">
-      <svg class="gear-svg" viewBox="0 0 24 24">
-        <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
-      </svg>
-    </button>
+    <div class="top-right-btns">
+      <!-- Reklam Engelleme Simgesi -->
+      <button id="noAdsBtn" aria-label="Reklamları Kaldır">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/>
+        </svg>
+        <span id="noAdsBtnText">NO ADS</span>
+      </button>
+
+      <!-- Ayarlar Simgesi -->
+      <button id="settingsBtn" aria-label="Settings">
+        <svg class="gear-svg" viewBox="0 0 24 24">
+          <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- Oyun Alanı -->
@@ -504,14 +614,51 @@
     </div>
   </div>
 
+  <!-- Reklam Engelleme Penceresi (99,98 TL) -->
+  <div id="noAdsOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        Reklamları Kaldır
+        <button class="close-btn" id="closeNoAdsBtn">✕</button>
+      </div>
+      <div class="modal-inner">
+        <div class="noads-hero">
+          <div class="noads-price">99,98 TL</div>
+          <div class="noads-sub">Tek seferlik ödeme · Ömür boyu geçerli</div>
+        </div>
+
+        <ul class="feature-list">
+          <li>
+            <span class="check-badge">✓</span>
+            <span>Alt banner reklamlarını tamamen kaldırır ve daha geniş oyun alanı sunar.</span>
+          </li>
+          <li>
+            <span class="check-badge">✓</span>
+            <span>Oyun sonu ve geçişlerde çıkan tam ekran reklamları tamamen kapatır.</span>
+          </li>
+          <li>
+            <span class="check-badge">✓</span>
+            <span>Her oyunda 1 kez reklamsız, anında 4×4 temizleyerek Devam Et (Revive) hakkı.</span>
+          </li>
+          <li>
+            <span class="check-badge">✓</span>
+            <span>Kesintisiz, hızlı ve reklamsız VIP oyun deneyimi.</span>
+          </li>
+        </ul>
+
+        <button id="buyNoAdsBtn">99,98 TL · Satın Al</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Ayarlar Penceresi -->
-  <div id="settingsOverlay">
-    <div class="settings-card">
-      <div class="settings-header">
+  <div id="settingsOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
         Settings
         <button class="close-btn" id="closeSettingsBtn">✕</button>
       </div>
-      <div class="settings-inner">
+      <div class="modal-inner">
         <div class="toggles-row">
           <div class="toggle-item" id="soundToggle">
             <div class="toggle-icon-wrap">
@@ -521,7 +668,7 @@
             <span class="toggle-label">Sound</span>
           </div>
 
-          <div class="toggle-item off" id="bgmToggle">
+          <div class="toggle-item" id="bgmToggle">
             <div class="toggle-icon-wrap">
               <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
               <div class="slash-line"></div>
@@ -581,7 +728,7 @@
     <div class="go-score-label">Score</div>
     <div class="go-score-val" id="finalScoreText">0</div>
     <button id="reviveBtn">
-      <span>▶ Reklam İzle & Devam Et</span>
+      <span id="reviveBtnText">▶ Reklam İzle & Devam Et</span>
     </button>
     <button id="playAgainBtn" aria-label="Play Again">
       <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -596,7 +743,7 @@
     </div>
     <div class="ad-box">
       <h2 id="adTitle">Sponsorlu Reklam</h2>
-      <p id="adDesc">AdMob / AdSense gerçek reklam kodunu AdManager içine eklediğinde burada canlı reklam gösterilir.</p>
+      <p id="adDesc">Ödülünü almak için sürenin dolmasını bekle.</p>
     </div>
   </div>
 
@@ -604,11 +751,53 @@
 
   <script>
     // =========================================================================
-    // REKLAM YÖNETİCİSİ (AdMob / AdSense entegrasyonuna hazır yapı)
+    // REKLAM VE VIP YÖNETİCİSİ
     // =========================================================================
     const AdManager = {
       gamesPlayed: 0,
+      isAdFree: (() => {
+        try {
+          return localStorage.getItem("blockblast_ad_free") === "1";
+        } catch (e) {
+          return false;
+        }
+      })(),
+
+      activateAdFree() {
+        this.isAdFree = true;
+        try {
+          localStorage.setItem("blockblast_ad_free", "1");
+        } catch (e) {}
+        this.applyUI();
+      },
+
+      applyUI() {
+        const banner = document.getElementById("bannerAd");
+        const noAdsBtn = document.getElementById("noAdsBtn");
+        const noAdsBtnText = document.getElementById("noAdsBtnText");
+        const buyBtn = document.getElementById("buyNoAdsBtn");
+        const reviveText = document.getElementById("reviveBtnText");
+
+        if (this.isAdFree) {
+          banner.style.display = "none";
+          noAdsBtn.classList.add("vip");
+          noAdsBtnText.textContent = "VIP";
+          buyBtn.textContent = "✓ Reklamsız Sürüm Aktif";
+          reviveText.textContent = "⚡ Ücretsiz Devam Et (VIP)";
+        } else {
+          banner.style.display = "flex";
+          noAdsBtn.classList.remove("vip");
+          noAdsBtnText.textContent = "NO ADS";
+          buyBtn.textContent = "99,98 TL · Satın Al";
+          reviveText.textContent = "▶ Reklam İzle & Devam Et";
+        }
+      },
+
       showAd(type, durationSec, onComplete) {
+        if (this.isAdFree) {
+          if (onComplete) onComplete();
+          return;
+        }
         const overlay = document.getElementById("adOverlay");
         const timerText = document.getElementById("adTimerText");
         const closeBtn = document.getElementById("adCloseBtn");
@@ -647,16 +836,18 @@
         };
       },
     };
+    AdManager.applyUI();
 
     // =========================================================================
-    // SES, MÜZİK VE TİTREŞİM YÖNETİMİ
+    // ÖZEL SONSUZ DÖNGÜ MÜZİK (BGM) & SES EFEKTLERİ
     // =========================================================================
     let soundEnabled = true;
-    let bgmEnabled = false;
+    let bgmEnabled = true;
     let vibLevel = 1;
     let skinMode = "default";
     let audioCtx = null;
     let bgmTimer = null;
+    let bgmStep = 0;
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -665,6 +856,86 @@
       if (audioCtx.state === "suspended") audioCtx.resume();
       return audioCtx;
     }
+
+    function playNote(ctx, freq, startTime, duration, type, volume) {
+      if (!freq) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    // 32 adımlık rahatlatıcı, neşeli sonsuz döngü puzzle müziği
+    const BGM_MELODY = [
+      523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
+      440.00, 0, 523.25, 659.25, 587.33, 0, 0, 0,
+      659.25, 0, 783.99, 659.25, 587.33, 0, 523.25, 0,
+      440.00, 523.25, 587.33, 0, 523.25, 0, 0, 0,
+    ];
+    const BGM_BASS = [
+      130.81, 0, 0, 0, 196.00, 0, 0, 0,
+      174.61, 0, 0, 0, 146.83, 0, 196.00, 0,
+      164.81, 0, 0, 0, 220.00, 0, 0, 0,
+      174.61, 0, 196.00, 0, 130.81, 0, 0, 0,
+    ];
+    const BGM_CHORDS = {
+      0: [261.63, 329.63, 392.00],  // C Maj
+      8: [220.00, 261.63, 329.63],  // A Min
+      16: [174.61, 220.00, 261.63], // F Maj
+      24: [196.00, 246.94, 293.66], // G Maj
+    };
+
+    function startBGM() {
+      if (!bgmEnabled || bgmTimer) return;
+      const ctx = getAudioCtx();
+      bgmTimer = setInterval(() => {
+        if (!bgmEnabled) return;
+        try {
+          const now = ctx.currentTime;
+          const idx = bgmStep % 32;
+
+          // Melodi (Yumuşak kalimba/marimba tınısı)
+          if (BGM_MELODY[idx]) {
+            playNote(ctx, BGM_MELODY[idx], now, 0.28, "triangle", 0.055);
+          }
+          // Bas hattı
+          if (BGM_BASS[idx]) {
+            playNote(ctx, BGM_BASS[idx], now, 0.45, "sine", 0.065);
+          }
+          // Arka plan akor pedi
+          if (BGM_CHORDS[idx]) {
+            BGM_CHORDS[idx].forEach((f) => {
+              playNote(ctx, f, now, 1.8, "sine", 0.018);
+            });
+          }
+          bgmStep++;
+        } catch (e) {}
+      }, 260);
+    }
+
+    function stopBGM() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    // Tarayıcı kuralı gereği ilk dokunuşta müziği otomatik başlat
+    function unlockAudio() {
+      getAudioCtx();
+      if (bgmEnabled) startBGM();
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    }
+    window.addEventListener("pointerdown", unlockAudio);
+    window.addEventListener("keydown", unlockAudio);
 
     function playPlaceSound() {
       if (!soundEnabled) return;
@@ -676,7 +947,7 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(280, now);
         osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
-        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -693,48 +964,9 @@
         const baseNotes = [523.25, 659.25, 783.99, 1046.5];
         const boost = 1 + Math.min(linesCount - 1, 3) * 0.08;
         baseNotes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq * boost, now + i * 0.045);
-          gain.gain.setValueAtTime(0.15, now + i * 0.045);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.2);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.045);
-          osc.stop(now + i * 0.045 + 0.2);
+          playNote(ctx, freq * boost, now + i * 0.045, 0.2, "triangle", 0.14);
         });
       } catch (e) {}
-    }
-
-    function toggleBGM(enable) {
-      bgmEnabled = enable;
-      if (bgmTimer) {
-        clearInterval(bgmTimer);
-        bgmTimer = null;
-      }
-      if (bgmEnabled) {
-        const melody = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23];
-        let step = 0;
-        bgmTimer = setInterval(() => {
-          if (!bgmEnabled) return;
-          try {
-            const ctx = getAudioCtx();
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(melody[step % melody.length], now);
-            gain.gain.setValueAtTime(0.035, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.42);
-            step++;
-          } catch (e) {}
-        }, 480);
-      }
     }
 
     function triggerVibrate(ms) {
@@ -749,7 +981,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 1800);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2000);
     }
 
     // =========================================================================
@@ -1134,7 +1366,6 @@
       }
 
       reviveBoard() {
-        // Ortadaki 4x4 alanı temizle ve yeni uygun parçalar ver
         const clearedCells = [];
         for (let r = 2; r < 6; r++) {
           for (let c = 2; c < 6; c++) {
@@ -1218,6 +1449,7 @@
     const ctx = canvas.getContext("2d");
     const highScoreText = document.getElementById("highScoreText");
     const settingsOverlay = document.getElementById("settingsOverlay");
+    const noAdsOverlay = document.getElementById("noAdsOverlay");
     const gameOverOverlay = document.getElementById("gameOverOverlay");
     const finalScoreText = document.getElementById("finalScoreText");
     const reviveBtn = document.getElementById("reviveBtn");
@@ -1231,7 +1463,6 @@
     let shapeHitboxes = [];
     let gameOverShown = false;
 
-    // Efekt Dizileri
     let particles = [];
     let lineFlashes = [];
     let popCells = [];
@@ -1375,7 +1606,8 @@
 
     function getLayout() {
       const width = window.innerWidth;
-      const height = window.innerHeight - 54; // Banner reklam için alt boşluk
+      const bannerH = AdManager.isAdFree ? 0 : 54;
+      const height = window.innerHeight - bannerH;
       const topArea = Math.max(96, Math.floor(height * 0.16));
       const bottomArea = Math.max(130, Math.floor(height * 0.23));
       const availH = height - topArea - bottomArea;
@@ -1497,7 +1729,6 @@
         }
       }
 
-      // Yerleştirme Pop Efekti
       for (let i = popCells.length - 1; i >= 0; i--) {
         const p = popCells[i];
         p.alpha -= 0.08;
@@ -1518,7 +1749,6 @@
         ctx.restore();
       }
 
-      // Satır / Sütun Parlama Efekti
       for (let i = lineFlashes.length - 1; i >= 0; i--) {
         const f = lineFlashes[i];
         f.alpha -= 0.06;
@@ -1682,7 +1912,6 @@
         currentPlacement.col
       );
       if (res.valid) {
-        // Yerleştirme pop efekti
         for (const cell of res.placedCells) {
           popCells.push({ r: cell.r, c: cell.c, alpha: 0.9, expand: 0 });
         }
@@ -1728,9 +1957,10 @@
         gameOverShown = false;
         gameOverOverlay.classList.remove("open");
         settingsOverlay.classList.remove("open");
+        noAdsOverlay.classList.remove("open");
       };
 
-      if (!skipAd) {
+      if (!skipAd && !AdManager.isAdFree) {
         AdManager.gamesPlayed++;
         if (AdManager.gamesPlayed % 2 === 0) {
           AdManager.showAd("interstitial", 3, doReset);
@@ -1740,12 +1970,19 @@
       doReset();
     }
 
+    function isAnyModalOpen() {
+      return (
+        settingsOverlay.classList.contains("open") ||
+        noAdsOverlay.classList.contains("open")
+      );
+    }
+
     // =========================================================================
     // KONTROLLER
     // =========================================================================
     canvas.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      if (gameState.gameOver || settingsOverlay.classList.contains("open")) return;
+      if (gameState.gameOver || isAnyModalOpen()) return;
       pointerX = e.clientX;
       pointerY = e.clientY;
 
@@ -1787,8 +2024,9 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (settingsOverlay.classList.contains("open")) {
+        if (isAnyModalOpen()) {
           settingsOverlay.classList.remove("open");
+          noAdsOverlay.classList.remove("open");
         } else {
           restartGame(true);
         }
@@ -1800,7 +2038,7 @@
         else tryPlaceChosen();
         return;
       }
-      if (!gameState.gameOver) {
+      if (!gameState.gameOver && !isAnyModalOpen()) {
         const keyMap = { e: 0, r: 1, t: 2 };
         const k = e.key.toLowerCase();
         if (k in keyMap) {
@@ -1815,8 +2053,30 @@
     });
 
     // =========================================================================
-    // BUTONLAR
+    // BUTON OLAYLARI
     // =========================================================================
+    document.getElementById("noAdsBtn").addEventListener("click", () => {
+      noAdsOverlay.classList.add("open");
+    });
+    document.getElementById("closeNoAdsBtn").addEventListener("click", () => {
+      noAdsOverlay.classList.remove("open");
+    });
+    noAdsOverlay.addEventListener("click", (e) => {
+      if (e.target === noAdsOverlay) noAdsOverlay.classList.remove("open");
+    });
+
+    document.getElementById("buyNoAdsBtn").addEventListener("click", () => {
+      if (AdManager.isAdFree) {
+        showToast("Reklamsız VIP sürüm zaten aktif!");
+        return;
+      }
+      AdManager.activateAdFree();
+      noAdsOverlay.classList.remove("open");
+      playClearSound(3);
+      triggerVibrate(35);
+      showToast("Teşekkürler! Reklamlar kaldırıldı.");
+    });
+
     document.getElementById("settingsBtn").addEventListener("click", () => {
       settingsOverlay.classList.add("open");
     });
@@ -1835,8 +2095,10 @@
 
     const bgmToggle = document.getElementById("bgmToggle");
     bgmToggle.addEventListener("click", () => {
-      toggleBGM(!bgmEnabled);
+      bgmEnabled = !bgmEnabled;
       bgmToggle.classList.toggle("off", !bgmEnabled);
+      if (bgmEnabled) startBGM();
+      else stopBGM();
     });
 
     const vibToggle = document.getElementById("vibToggle");
