@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Block Blast Game</title>
+  <title>Block Blast</title>
   <style>
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
     html, body {
       margin: 0;
@@ -17,8 +18,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: rgb(220, 220, 220);
-      font-family: "Courier New", Courier, monospace;
+      background: linear-gradient(180deg, #3c5090 0%, #344782 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       touch-action: none;
     }
     canvas {
@@ -26,62 +27,545 @@
       width: 100vw;
       height: 100vh;
     }
-    #resetBtn {
+
+    /* Üst Bar */
+    #topBar {
       position: fixed;
-      top: 12px;
-      right: 12px;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 18px 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
       z-index: 10;
-      background: rgba(255, 255, 255, 0.85);
-      color: #444;
-      border: 2px solid #888;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-family: inherit;
-      font-weight: bold;
-      font-size: 14px;
-      cursor: pointer;
     }
-    #resetBtn:active {
-      background: #ddd;
+    .high-score-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #f4b829;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+    .crown-svg {
+      width: 30px;
+      height: 30px;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+    }
+    #settingsBtn {
+      pointer-events: auto;
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    #settingsBtn:active {
+      transform: scale(0.9);
+    }
+    .gear-svg {
+      width: 34px;
+      height: 34px;
+      fill: #dce6ff;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Ayarlar Modalı (Screenshot 2) */
+    #settingsOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 35, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 20px;
+    }
+    #settingsOverlay.open {
+      display: flex;
+    }
+    .settings-card {
+      width: 100%;
+      max-width: 340px;
+      background: #6180eb;
+      border-radius: 22px;
+      padding: 16px 14px 18px 14px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+      position: relative;
+      color: #fff;
+    }
+    .settings-header {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      right: 6px;
+      top: -2px;
+      background: none;
+      border: none;
+      color: #c2d4ff;
+      font-size: 28px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .settings-inner {
+      background: #3d4ba8;
+      border-radius: 16px;
+      padding: 18px 14px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+    .toggles-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+    }
+    .toggle-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      width: 86px;
+    }
+    .toggle-icon-wrap {
+      width: 48px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .toggle-icon-wrap svg {
+      width: 38px;
+      height: 38px;
+      fill: #ffffff;
+    }
+    .slash-line {
+      position: absolute;
+      width: 44px;
+      height: 4px;
+      background: #ff2e2e;
+      transform: rotate(-42deg);
+      border-radius: 2px;
+      display: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    .toggle-item.off .slash-line {
+      display: block;
+    }
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #eef2ff;
+    }
+    .vib-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .vib-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid #c7d5ff;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .vib-bar {
+      width: 28px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 2px;
+      position: relative;
+    }
+    .vib-dot {
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.15s ease;
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .menu-btn {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s ease;
+    }
+    .menu-btn:active {
+      transform: scale(0.97);
+    }
+    .menu-btn.green {
+      background: linear-gradient(180deg, #42d923 0%, #24b314 100%);
+      box-shadow: 0 4px 0 #167a0b, inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+    .menu-btn.grey {
+      background: linear-gradient(180deg, #8b93b3 0%, #717999 100%);
+      box-shadow: 0 4px 0 #4f556e, inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    }
+    .menu-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: #ffffff;
+      flex-shrink: 0;
+    }
+
+    /* Oyun Sonu Ekranı (Screenshot 3) */
+    #gameOverOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #5617b5 0%, #6d2cd4 50%, #7c3ce6 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 24px;
+      text-align: center;
+      animation: fadeIn 0.25s ease;
+    }
+    #gameOverOverlay.open {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .go-crown {
+      width: 84px;
+      height: 84px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+    .go-title {
+      font-size: 38px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #ffe24a 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+      margin-bottom: 42px;
+      letter-spacing: 0.5px;
+    }
+    .go-score-label {
+      font-size: 20px;
+      font-weight: 700;
+      color: #c4a6ff;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+    .go-score-val {
+      font-size: 64px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+      margin-bottom: 54px;
+      line-height: 1;
+    }
+    #playAgainBtn {
+      width: 240px;
+      height: 66px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f7b818 0%, #df940b 100%);
+      box-shadow: 0 6px 0 #a86b04, 0 10px 20px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+    }
+    #playAgainBtn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #a86b04, 0 5px 10px rgba(0, 0, 0, 0.35);
+    }
+    #playAgainBtn svg {
+      width: 34px;
+      height: 34px;
+      fill: #ffffff;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+    }
+
+    /* Bildirim (Toast) */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 55, 0.9);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+    #toast.show {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
-  <button id="resetBtn" title="Oyunu Sıfırla (ESC)">RESET</button>
+
+  <!-- Üst Bilgi Barı -->
+  <div id="topBar">
+    <div class="high-score-box">
+      <svg class="crown-svg" viewBox="0 0 64 64">
+        <path fill="#f7b818" d="M8 46L4 18l16 12 12-18 12 18 16-12-4 28H8z"/>
+        <rect x="8" y="48" width="48" height="6" rx="3" fill="#e09408"/>
+        <circle cx="4" cy="17" r="4" fill="#ffe24a"/>
+        <circle cx="32" cy="11" r="4.5" fill="#ffe24a"/>
+        <circle cx="60" cy="17" r="4" fill="#ffe24a"/>
+      </svg>
+      <span id="highScoreText">0</span>
+    </div>
+
+    <button id="settingsBtn" aria-label="Settings">
+      <svg class="gear-svg" viewBox="0 0 24 24">
+        <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Oyun Alanı -->
   <canvas id="gameCanvas"></canvas>
+
+  <!-- Ayarlar Penceresi -->
+  <div id="settingsOverlay">
+    <div class="settings-card">
+      <div class="settings-header">
+        Settings
+        <button class="close-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="settings-inner">
+        <div class="toggles-row">
+          <div class="toggle-item" id="soundToggle">
+            <div class="toggle-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+              <div class="slash-line"></div>
+            </div>
+            <span class="toggle-label">Sound</span>
+          </div>
+
+          <div class="toggle-item off" id="bgmToggle">
+            <div class="toggle-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+              <div class="slash-line"></div>
+            </div>
+            <span class="toggle-label">BGM</span>
+          </div>
+
+          <div class="toggle-item" id="vibToggle">
+            <div class="toggle-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M7 2h10c1.1 0 2 .9 2 2v16c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2zm0 2v16h10V4H7zM2 7h2v10H2V7zm18 0h2v10h-2V7z"/></svg>
+              <div class="slash-line"></div>
+            </div>
+            <span class="toggle-label">Vibration</span>
+            <div class="vib-controls">
+              <button class="vib-btn" id="vibMinus">-</button>
+              <div class="vib-bar"><div class="vib-dot" id="vibDot"></div></div>
+              <button class="vib-btn" id="vibPlus">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-buttons">
+          <button class="menu-btn green" id="moreGamesBtn">
+            <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <span>More Games</span>
+          </button>
+
+          <button class="menu-btn green" id="moreSettingsBtn">
+            <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+            <span>More Settings</span>
+          </button>
+
+          <button class="menu-btn green" id="replayBtn">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <span>Replay</span>
+          </button>
+
+          <button class="menu-btn grey" id="skinBtn">
+            <svg viewBox="0 0 24 24"><path d="M16 3l5 3-2 4-2-1v12H7V9l-2 1-2-4 5-3c1 1.5 2.5 2 4 2s3-.5 4-2z"/></svg>
+            <span id="skinLabel">Default Skin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Oyun Sonu Ekranı -->
+  <div id="gameOverOverlay">
+    <svg class="go-crown" viewBox="0 0 64 64">
+      <path fill="#f7b818" d="M8 46L4 18l16 12 12-18 12 18 16-12-4 28H8z"/>
+      <rect x="8" y="48" width="48" height="6" rx="3" fill="#e09408"/>
+      <circle cx="4" cy="17" r="4" fill="#ffe24a"/>
+      <circle cx="32" cy="11" r="4.5" fill="#ffe24a"/>
+      <circle cx="60" cy="17" r="4" fill="#ffe24a"/>
+    </svg>
+    <div class="go-title">Can you Top that?</div>
+    <div class="go-score-label">Score</div>
+    <div class="go-score-val" id="finalScoreText">0</div>
+    <button id="playAgainBtn" aria-label="Play Again">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+
+  <div id="toast"></div>
 
   <script>
     // =========================================================================
-    // SES EFEKTİ (Harici WAV gerektirmeden Web Audio API ile temizleme sesi)
+    // SES, MÜZİK VE TİTREŞİM YÖNETİMİ
     // =========================================================================
+    let soundEnabled = true;
+    let bgmEnabled = false;
+    let vibLevel = 1; // 0: kapalı, 1: orta, 2: güçlü
+    let skinMode = "default"; // "default" (3D Beveled) | "classic" (Düz)
+
     let audioCtx = null;
-    function playClearSound() {
+    let bgmTimer = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playPlaceSound() {
+      if (!soundEnabled) return;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(523.25, now); // C5
-        osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.14); // C6
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.22);
-      } catch (e) {
-        // Ses çalınamazsa sessiz devam et
+        osc.stop(now + 0.07);
+      } catch (e) {}
+    }
+
+    function playClearSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.045);
+          gain.gain.setValueAtTime(0.14, now + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.045);
+          osc.stop(now + i * 0.045 + 0.18);
+        });
+      } catch (e) {}
+    }
+
+    function toggleBGM(enable) {
+      bgmEnabled = enable;
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+      if (bgmEnabled) {
+        const melody = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23];
+        let step = 0;
+        bgmTimer = setInterval(() => {
+          if (!bgmEnabled) return;
+          try {
+            const ctx = getAudioCtx();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(melody[step % melody.length], now);
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.42);
+            step++;
+          } catch (e) {}
+        }, 480);
       }
     }
 
+    function triggerVibrate(ms) {
+      if (vibLevel === 0 || !navigator.vibrate) return;
+      try {
+        navigator.vibrate(ms * vibLevel);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
     // =========================================================================
-    // OYUN MANTIĞI (blockblast_game/game_state.py birebir karşılığı)
+    // OYUN MANTIĞI (blockblast_game/game_state.py birebir korunmuştur)
     // =========================================================================
     class Shape {
       constructor(formData = null) {
@@ -106,26 +590,27 @@
     }
 
     class BlockGameState {
+      // Screenshot 1'deki canlı Block Blast renk paleti
       static COLORS = [
-        [255, 191, 0],   // Yellow
-        [255, 143, 0],   // Orange
-        [252, 48, 28],   // Red
-        [112, 199, 48],  // Green
-        [62, 181, 208],  // Light Blue
-        [35, 64, 143],   // Dark Blue
+        [244, 194, 34],  // Sarı
+        [235, 130, 30],  // Turuncu
+        [218, 56, 56],   // Kırmızı
+        [56, 189, 52],   // Yeşil
+        [56, 106, 232],  // Mavi
+        [152, 82, 218],  // Mor
       ];
 
       static FORMS = [
-        [[[1, 1], [1, 1]]], // shape 1 - 2x2 square
-        [[[1, 1, 1], [1, 1, 1]], [[1, 1], [1, 1], [1, 1]]], // shape 2 - 3x2 rectangle
-        [[[1, 1, 1], [1, 1, 1], [1, 1, 1]]], // shape 3 - 3x3 square
-        [ // shape 4 - L shape (3 length)
+        [[[1, 1], [1, 1]]],
+        [[[1, 1, 1], [1, 1, 1]], [[1, 1], [1, 1], [1, 1]]],
+        [[[1, 1, 1], [1, 1, 1], [1, 1, 1]]],
+        [
           [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
           [[1, 1, 1], [0, 0, 1], [0, 0, 1]],
           [[1, 0, 0], [1, 0, 0], [1, 1, 1]],
           [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
         ],
-        [ // shape 5 - L (2 with 3 length)
+        [
           [[1, 1, 1], [1, 0, 0]],
           [[1, 1, 1], [0, 0, 1]],
           [[0, 0, 1], [1, 1, 1]],
@@ -135,29 +620,29 @@
           [[1, 1], [0, 1], [0, 1]],
           [[1, 1], [1, 0], [1, 0]],
         ],
-        [ // shape 6 - Z shape
+        [
           [[0, 1, 1], [1, 1, 0]],
           [[1, 1, 0], [0, 1, 1]],
           [[1, 0], [1, 1], [0, 1]],
           [[0, 1], [1, 1], [1, 0]],
         ],
-        [ // shape 7 - T shape
+        [
           [[0, 1, 0], [1, 1, 1]],
           [[1, 0], [1, 1], [1, 0]],
           [[1, 1, 1], [0, 1, 0]],
           [[0, 1], [1, 1], [0, 1]],
         ],
-        [[[1, 1]], [[1], [1]]], // shape 8 - 2x1 rectangle
-        [[[1, 1, 1]], [[1], [1], [1]]], // shape 9 - 3x1 rectangle
-        [ // shape 10 - S shape (small L)
+        [[[1, 1]], [[1], [1]]],
+        [[[1, 1, 1]], [[1], [1], [1]]],
+        [
           [[1, 0], [1, 1]],
           [[1, 1], [0, 1]],
           [[1, 1], [1, 0]],
           [[0, 1], [1, 1]],
         ],
-        [[[1, 1, 1, 1]], [[1], [1], [1], [1]]], // shape 11 - 4x1 rectangle
-        [[[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]]], // shape 12 - 5x1 rectangle
-        [ // shape 13 - 2*2 L shape
+        [[[1, 1, 1, 1]], [[1], [1], [1], [1]]],
+        [[[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]]],
+        [
           [[1, 0], [1, 1]],
           [[0, 1], [1, 1]],
           [[1, 1], [1, 0]],
@@ -168,16 +653,12 @@
       constructor() {
         this.grid = Array.from({ length: 8 }, () => Array(8).fill(0));
         this.score = 0;
-        this.displayedScore = 0;
         this.highestScore = this.getHighScore();
-
         this.gameOver = false;
         this.comboStreak = false;
         this.combos = [["COMBO 0"], 0];
-
         this.placementsWithoutClear = 0;
         this.MAX_COMBO_STREAK = 3;
-
         this.comboNames = {
           1: "",
           2: "DOUBLE ",
@@ -186,10 +667,8 @@
           5: "PENTA ",
           6: "HEXA ",
         };
-
         this.lastActionScore = 0;
         this.lastLinesCleared = 0;
-
         this.currentShapes = this.generateValidShapes();
       }
 
@@ -306,7 +785,6 @@
         }
         const shape = this.currentShapes[shapeIdx];
         if (!shape.form) return false;
-
         const h = shape.form.length;
         const w = shape.form[0].length;
         if (row < 0 || col < 0 || row + h > 8 || col + w > 8) return false;
@@ -321,7 +799,7 @@
 
       placeShape(shapeIdx, row, col) {
         if (!this.isValidPlacement(shapeIdx, row, col)) {
-          return { valid: false, newShapes: false };
+          return { valid: false, newShapes: false, clearText: "" };
         }
 
         const shape = this.currentShapes[shapeIdx];
@@ -337,8 +815,7 @@
         }
 
         this.currentShapes[shapeIdx] = 0;
-
-        const linesCleared = this.updateGrid();
+        const { linesCleared, clearText } = this.updateGrid();
 
         if (linesCleared > 0) {
           this.placementsWithoutClear = 0;
@@ -364,13 +841,12 @@
           this.saveScore(this.highestScore);
         }
 
-        return { valid: true, newShapes: newShapesGenerated };
+        return { valid: true, newShapes: newShapesGenerated, linesCleared, clearText };
       }
 
       updateGrid() {
         this.lastLinesCleared = 0;
         const scoreBefore = this.score;
-
         const rowsToDelete = [];
         const colsToDelete = [];
 
@@ -405,6 +881,7 @@
 
         const linesCleared = rowsToDelete.length + colsToDelete.length;
         this.lastLinesCleared = linesCleared;
+        let clearText = "";
 
         if (linesCleared > 0) {
           let bonus = linesCleared * 10 * (this.combos[1] + 1);
@@ -416,16 +893,13 @@
             this.comboNames[linesCleared] !== undefined
               ? this.comboNames[linesCleared]
               : "MULTI ";
-          const comboText = `${prefix}CLEAR +${bonus}`;
-          this.combos[0].splice(this.combos[0].length - 1, 0, comboText);
+          clearText = `${prefix}CLEAR +${bonus}`;
+          this.combos[0].splice(this.combos[0].length - 1, 0, clearText);
 
           if (allClear) {
             bonus += 300;
-            this.combos[0].splice(
-              this.combos[0].length - 1,
-              0,
-              "ALL CLEAR +300"
-            );
+            clearText = "ALL CLEAR +300";
+            this.combos[0].splice(this.combos[0].length - 1, 0, clearText);
           }
 
           if (this.combos[0].length > 8) {
@@ -439,7 +913,7 @@
         }
 
         this.lastActionScore = this.score - scoreBefore;
-        return linesCleared;
+        return { linesCleared, clearText };
       }
 
       checkGameOver() {
@@ -449,7 +923,6 @@
           if (!shape || !shape.form) continue;
           const h = shape.form.length;
           const w = shape.form[0].length;
-
           for (let r = 0; r <= 8 - h; r++) {
             for (let c = 0; c <= 8 - w; c++) {
               let valid = true;
@@ -492,7 +965,6 @@
         }
         this.grid = Array.from({ length: 8 }, () => Array(8).fill(0));
         this.score = 0;
-        this.displayedScore = 0;
         this.gameOver = false;
         this.comboStreak = false;
         this.combos = [["COMBO 0"], 0];
@@ -505,31 +977,108 @@
     }
 
     // =========================================================================
-    // ÇİZİM VE KONTROLLER (blockblast_game/game_renderer.py + Mobil Dokunmatik)
+    // 3D PARLAK BLOK ÇİZİMİ VE ARAYÜZ
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
-    const resetBtn = document.getElementById("resetBtn");
+    const highScoreText = document.getElementById("highScoreText");
+    const settingsOverlay = document.getElementById("settingsOverlay");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const finalScoreText = document.getElementById("finalScoreText");
 
     const gameState = new BlockGameState();
-    const BACKGROUND_COLOR = "rgb(220, 220, 220)";
-    const GRID_LINE_WIDTH = 2;
-
     let chosenShape = -1;
     let isDragging = false;
     let pointerX = 0;
     let pointerY = 0;
     let currentPlacement = null;
-    let gameOverAlpha = 0;
-    let fadeAlpha = 0;
-    let transitionIn = false;
-    let lastComboCount = gameState.combos[0].length;
     let shapeHitboxes = [];
+    let floatingTexts = [];
+    let gameOverShown = false;
 
-    function rgb(c, alpha = 1) {
-      return alpha === 1
-        ? `rgb(${c[0]}, ${c[1]}, ${c[2]})`
-        : `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${alpha})`;
+    function adjustColor(c, delta) {
+      return `rgb(${Math.max(0, Math.min(255, c[0] + delta))}, ${Math.max(
+        0,
+        Math.min(255, c[1] + delta)
+      )}, ${Math.max(0, Math.min(255, c[2] + delta))})`;
+    }
+
+    function drawBlock(x, y, size, color, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (skinMode === "classic") {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(x, y, size, size);
+        ctx.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
+        ctx.fillRect(x + 1.5, y + 1.5, size - 3, size - 3);
+        ctx.restore();
+        return;
+      }
+
+      // 3D Parlak Eğimli (Beveled) Block Blast bloğu
+      const b = Math.max(3, Math.floor(size * 0.14));
+
+      // Ana yüzey
+      ctx.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
+      ctx.fillRect(x, y, size, size);
+
+      // Üst parlak kenar
+      ctx.fillStyle = adjustColor(color, 55);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + size, y);
+      ctx.lineTo(x + size - b, y + b);
+      ctx.lineTo(x + b, y + b);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sol orta parlak kenar
+      ctx.fillStyle = adjustColor(color, 25);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + b, y + b);
+      ctx.lineTo(x + b, y + size - b);
+      ctx.lineTo(x, y + size);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sağ gölgeli kenar
+      ctx.fillStyle = adjustColor(color, -35);
+      ctx.beginPath();
+      ctx.moveTo(x + size, y);
+      ctx.lineTo(x + size, y + size);
+      ctx.lineTo(x + size - b, y + size - b);
+      ctx.lineTo(x + size - b, y + b);
+      ctx.closePath();
+      ctx.fill();
+
+      // Alt koyu kenar
+      ctx.fillStyle = adjustColor(color, -60);
+      ctx.beginPath();
+      ctx.moveTo(x, y + size);
+      ctx.lineTo(x + b, y + size - b);
+      ctx.lineTo(x + size - b, y + size - b);
+      ctx.lineTo(x + size, y + size);
+      ctx.closePath();
+      ctx.fill();
+
+      // İnce dış kontur
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+
+      ctx.restore();
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
     }
 
     function resize() {
@@ -544,49 +1093,16 @@
     function getLayout() {
       const width = window.innerWidth;
       const height = window.innerHeight;
-      const isPortrait = height > width * 1.05;
-
-      if (!isPortrait) {
-        // Masaüstü / Yatay ekran (game_renderer.py düzeni)
-        const padding = Math.floor(height / 10);
-        let gridSide = height - 2 * padding;
-        gridSide = Math.min(gridSide, Math.floor(width * 0.56));
-        const squareSide = Math.floor((gridSide - GRID_LINE_WIDTH * 7) / 8);
-        gridSide = squareSide * 8 + GRID_LINE_WIDTH * 7;
-        const gridPosX = Math.floor((width - gridSide) / 2);
-        const gridPosY = Math.floor((height - gridSide) / 2);
-        return {
-          isPortrait: false,
-          width,
-          height,
-          padding,
-          gridPosX,
-          gridPosY,
-          gridSide,
-          squareSide,
-        };
-      } else {
-        // Mobil / Dikey ekran
-        const topArea = Math.max(76, Math.floor(height * 0.13));
-        const bottomArea = Math.max(150, Math.floor(height * 0.25));
-        const availH = height - topArea - bottomArea;
-        const availW = width - 24;
-        const rawSide = Math.min(availH, availW);
-        const squareSide = Math.floor((rawSide - GRID_LINE_WIDTH * 7) / 8);
-        const gridSide = squareSide * 8 + GRID_LINE_WIDTH * 7;
-        const gridPosX = Math.floor((width - gridSide) / 2);
-        const gridPosY = topArea + Math.floor((availH - gridSide) / 2);
-        return {
-          isPortrait: true,
-          width,
-          height,
-          padding: topArea,
-          gridPosX,
-          gridPosY,
-          gridSide,
-          squareSide,
-        };
-      }
+      const topArea = Math.max(105, Math.floor(height * 0.16));
+      const bottomArea = Math.max(145, Math.floor(height * 0.24));
+      const availH = height - topArea - bottomArea;
+      const availW = width - 28;
+      const rawSide = Math.min(availH, availW, 520);
+      const squareSide = Math.floor(rawSide / 8);
+      const gridSide = squareSide * 8;
+      const gridPosX = Math.floor((width - gridSide) / 2);
+      const gridPosY = topArea + Math.floor((availH - gridSide) / 2);
+      return { width, height, topArea, gridPosX, gridPosY, gridSide, squareSide };
     }
 
     function computePlacement(layout, x, y) {
@@ -594,56 +1110,87 @@
       const shape = gameState.currentShapes[chosenShape];
       if (!shape || !shape.form) return null;
 
-      // Dokunmatik sürüklemede parmağın parçayı kapatmaması için hafif yukarı kaydır
-      const offsetY = isDragging && layout.isPortrait ? -layout.squareSide * 1.6 : 0;
+      const offsetY = isDragging ? -layout.squareSide * 1.7 : 0;
       const px = x;
       const py = y + offsetY;
 
       if (
-        px >= layout.gridPosX &&
-        px <= layout.gridPosX + layout.gridSide &&
-        py >= layout.gridPosY &&
-        py <= layout.gridPosY + layout.gridSide
+        px >= layout.gridPosX - layout.squareSide * 0.5 &&
+        px <= layout.gridPosX + layout.gridSide + layout.squareSide * 0.5 &&
+        py >= layout.gridPosY - layout.squareSide * 0.5 &&
+        py <= layout.gridPosY + layout.gridSide + layout.squareSide * 0.5
       ) {
-        const step = layout.squareSide + GRID_LINE_WIDTH;
-        let col = Math.floor((px - layout.gridPosX) / step);
-        let row = Math.floor((py - layout.gridPosY) / step);
-        col = Math.max(0, Math.min(7, col));
-        row = Math.max(0, Math.min(7, row));
-
         const h = shape.form.length;
         const w = shape.form[0].length;
-        let colOffset = col - Math.floor(w / 2);
-        let rowOffset = row - Math.floor(h / 2);
-
-        if (colOffset < 0) colOffset = 0;
-        if (rowOffset < 0) rowOffset = 0;
-        if (colOffset + w > 8) colOffset = 8 - w;
-        if (rowOffset + h > 8) rowOffset = 8 - h;
-
-        return { row: rowOffset, col: colOffset };
+        let col = Math.round((px - layout.gridPosX) / layout.squareSide - w / 2);
+        let row = Math.round((py - layout.gridPosY) / layout.squareSide - h / 2);
+        col = Math.max(0, Math.min(8 - w, col));
+        row = Math.max(0, Math.min(8 - h, row));
+        return { row, col };
       }
       return null;
     }
 
-    function drawGrid(layout) {
+    function drawCenterScore(layout) {
+      const cx = layout.width / 2;
+      const cy = Math.max(66, layout.gridPosY * 0.56);
+
+      // Skor arkasındaki parlak mavi elmas/baklava (Screenshot 1)
+      ctx.save();
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 46);
+      grad.addColorStop(0, "rgba(76, 175, 255, 0.75)");
+      grad.addColorStop(1, "rgba(76, 175, 255, 0)");
+      ctx.fillStyle = grad;
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-30, -30, 60, 60);
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 46px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 3;
+      ctx.fillText(String(gameState.score), cx, cy);
+      ctx.restore();
+
+      highScoreText.textContent = String(gameState.highestScore);
+    }
+
+    function drawBoard(layout) {
       const { gridPosX, gridPosY, gridSide, squareSide } = layout;
 
-      // Siyah dış çerçeve
-      ctx.fillStyle = "#000";
-      ctx.fillRect(gridPosX - 2, gridPosY - 2, gridSide + 4, gridSide + 4);
+      // Dış çerçeve
+      ctx.save();
+      roundRect(gridPosX - 6, gridPosY - 6, gridSide + 12, gridSide + 12, 12);
+      ctx.fillStyle = "#2b3b75";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#526ab5";
+      ctx.stroke();
 
-      // Beyaz ızgara zemini
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(gridPosX, gridPosY, gridSide, gridSide);
+      // İç lacivert zemin
+      roundRect(gridPosX, gridPosY, gridSide, gridSide, 6);
+      ctx.fillStyle = "#1b244a";
+      ctx.fill();
+      ctx.restore();
 
-      // Izgara çizgileri
-      ctx.fillStyle = "rgb(200, 200, 200)";
-      const step = squareSide + GRID_LINE_WIDTH;
+      // Izgara hücre çizgileri
+      ctx.strokeStyle = "#253161";
+      ctx.lineWidth = 1.5;
       for (let i = 1; i < 8; i++) {
-        const pos = i * step - GRID_LINE_WIDTH;
-        ctx.fillRect(gridPosX, gridPosY + pos, gridSide, GRID_LINE_WIDTH);
-        ctx.fillRect(gridPosX + pos, gridPosY, GRID_LINE_WIDTH, gridSide);
+        ctx.beginPath();
+        ctx.moveTo(gridPosX + i * squareSide, gridPosY);
+        ctx.lineTo(gridPosX + i * squareSide, gridPosY + gridSide);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(gridPosX, gridPosY + i * squareSide);
+        ctx.lineTo(gridPosX + gridSide, gridPosY + i * squareSide);
+        ctx.stroke();
       }
 
       // Yerleştirilmiş bloklar
@@ -651,260 +1198,138 @@
         for (let c = 0; c < 8; c++) {
           const color = gameState.grid[r][c];
           if (color) {
-            const x = gridPosX + c * step;
-            const y = gridPosY + r * step;
-            ctx.fillStyle = "#000";
-            ctx.fillRect(x - 2, y - 2, squareSide + 4, squareSide + 4);
-            ctx.fillStyle = rgb(color);
-            ctx.fillRect(x, y, squareSide, squareSide);
+            drawBlock(
+              gridPosX + c * squareSide,
+              gridPosY + r * squareSide,
+              squareSide,
+              color
+            );
           }
         }
       }
     }
 
-    function drawShapes(layout) {
+    function drawTray(layout) {
       shapeHitboxes = [];
-      const keys = ["E", "R", "T"];
+      const trayTop = layout.gridPosY + layout.gridSide + 24;
+      const trayH = layout.height - trayTop;
+      const slotW = Math.min(layout.width, 540) / 3;
+      const trayStartX = (layout.width - slotW * 3) / 2;
+      const square = Math.max(16, Math.min(28, slotW / 5.8));
+      const cy = trayTop + trayH * 0.45;
 
-      if (!layout.isPortrait) {
-        const square = Math.max(14, Math.min(34, layout.gridPosX / 11.5));
-        const cx = layout.gridPosX * 1.5 + layout.gridSide + 4;
-        const my = layout.height / 4;
-        const centers = [my, my * 2, my * 3];
+      for (let idx = 0; idx < 3; idx++) {
+        const shape = gameState.currentShapes[idx];
+        if (!shape || !shape.form || idx === chosenShape) continue;
 
-        for (let idx = 0; idx < 3; idx++) {
-          const shape = gameState.currentShapes[idx];
-          if (!shape || !shape.form || idx === chosenShape) continue;
+        const cx = trayStartX + slotW * idx + slotW / 2;
+        const h = shape.form.length;
+        const w = shape.form[0].length;
+        const totalW = w * square;
+        const totalH = h * square;
+        const startX = cx - totalW / 2;
+        const startY = cy - totalH / 2;
 
-          const h = shape.form.length;
-          const w = shape.form[0].length;
-          const totalW = w * (square + 2) - 2;
-          const totalH = h * (square + 2) - 2;
-          const startX = cx - totalW / 2;
-          const startY = centers[idx] - totalH / 2;
+        shapeHitboxes.push({
+          idx,
+          x: trayStartX + slotW * idx,
+          y: trayTop - 10,
+          w: slotW,
+          h: trayH + 10,
+        });
 
-          shapeHitboxes.push({
-            idx,
-            x: startX - 24,
-            y: startY - 30,
-            w: totalW + 48,
-            h: totalH + 60,
-          });
-
-          for (let i = 0; i < h; i++) {
-            for (let j = 0; j < w; j++) {
-              if (shape.form[i][j]) {
-                const x = startX + j * (square + 2);
-                const y = startY + i * (square + 2);
-                ctx.fillStyle = "#000";
-                ctx.fillRect(x - 2, y - 2, square + 4, square + 4);
-                ctx.fillStyle = rgb(shape.color);
-                ctx.fillRect(x, y, square, square);
-              }
+        // Hafif gölge
+        ctx.save();
+        ctx.fillStyle = "rgba(10, 15, 35, 0.28)";
+        for (let i = 0; i < h; i++) {
+          for (let j = 0; j < w; j++) {
+            if (shape.form[i][j]) {
+              ctx.fillRect(startX + j * square + 4, startY + i * square + 5, square, square);
             }
           }
-
-          ctx.fillStyle = "#000";
-          ctx.font = "bold 20px 'Courier New', monospace";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(keys[idx], cx, startY - 18);
         }
-      } else {
-        // Mobil alt tepsi (3 parça yan yana)
-        const trayTop = layout.gridPosY + layout.gridSide + 24;
-        const trayH = layout.height - trayTop;
-        const slotW = layout.width / 3;
-        const square = Math.max(14, Math.min(26, slotW / 6.2));
-        const cy = trayTop + trayH / 2;
+        ctx.restore();
 
-        for (let idx = 0; idx < 3; idx++) {
-          const shape = gameState.currentShapes[idx];
-          if (!shape || !shape.form || idx === chosenShape) continue;
-
-          const cx = slotW * idx + slotW / 2;
-          const h = shape.form.length;
-          const w = shape.form[0].length;
-          const totalW = w * (square + 2) - 2;
-          const totalH = h * (square + 2) - 2;
-          const startX = cx - totalW / 2;
-          const startY = cy - totalH / 2;
-
-          shapeHitboxes.push({
-            idx,
-            x: slotW * idx,
-            y: trayTop - 10,
-            w: slotW,
-            h: trayH + 10,
-          });
-
-          for (let i = 0; i < h; i++) {
-            for (let j = 0; j < w; j++) {
-              if (shape.form[i][j]) {
-                const x = startX + j * (square + 2);
-                const y = startY + i * (square + 2);
-                ctx.fillStyle = "#000";
-                ctx.fillRect(x - 2, y - 2, square + 4, square + 4);
-                ctx.fillStyle = rgb(shape.color);
-                ctx.fillRect(x, y, square, square);
-              }
+        for (let i = 0; i < h; i++) {
+          for (let j = 0; j < w; j++) {
+            if (shape.form[i][j]) {
+              drawBlock(startX + j * square, startY + i * square, square, shape.color);
             }
           }
         }
       }
     }
 
-    function drawCursor(layout) {
+    function drawDraggedPiece(layout) {
       if (chosenShape === -1) return;
       const shape = gameState.currentShapes[chosenShape];
       if (!shape || !shape.form) return;
 
-      const step = layout.squareSide + GRID_LINE_WIDTH;
+      const { gridPosX, gridPosY, squareSide } = layout;
       currentPlacement = computePlacement(layout, pointerX, pointerY);
 
+      // Tahta üzerinde önizleme gölgesi
       if (currentPlacement) {
         const { row, col } = currentPlacement;
         const canPlace = gameState.isValidPlacement(chosenShape, row, col);
-        for (let i = 0; i < shape.form.length; i++) {
-          for (let j = 0; j < shape.form[0].length; j++) {
-            if (shape.form[i][j]) {
-              const x = layout.gridPosX + (col + j) * step;
-              const y = layout.gridPosY + (row + i) * step;
-              ctx.fillStyle = canPlace
-                ? rgb(shape.color, 0.55)
-                : "rgba(255, 0, 0, 0.35)";
-              ctx.fillRect(x, y, layout.squareSide, layout.squareSide);
+        if (canPlace) {
+          for (let i = 0; i < shape.form.length; i++) {
+            for (let j = 0; j < shape.form[0].length; j++) {
+              if (shape.form[i][j]) {
+                drawBlock(
+                  gridPosX + (col + j) * squareSide,
+                  gridPosY + (row + i) * squareSide,
+                  squareSide,
+                  shape.color,
+                  0.45
+                );
+              }
             }
           }
         }
-      } else {
-        const h = shape.form.length;
-        const w = shape.form[0].length;
-        const offsetY = isDragging && layout.isPortrait ? -layout.squareSide * 1.6 : 0;
-        for (let i = 0; i < h; i++) {
-          for (let j = 0; j < w; j++) {
-            if (shape.form[i][j]) {
-              const x = pointerX - step * (Math.floor(w / 2) - j);
-              const y = pointerY + offsetY - step * (Math.floor(h / 2) - i);
-              ctx.fillStyle = "#000";
-              ctx.fillRect(x - 2, y - 2, layout.squareSide + 4, layout.squareSide + 4);
-              ctx.fillStyle = rgb(shape.color);
-              ctx.fillRect(x, y, layout.squareSide, layout.squareSide);
-            }
+      }
+
+      // Parmağı/imleci takip eden parça
+      const h = shape.form.length;
+      const w = shape.form[0].length;
+      const offsetY = isDragging ? -squareSide * 1.7 : 0;
+      const startX = pointerX - (w * squareSide) / 2;
+      const startY = pointerY + offsetY - (h * squareSide) / 2;
+
+      for (let i = 0; i < h; i++) {
+        for (let j = 0; j < w; j++) {
+          if (shape.form[i][j]) {
+            drawBlock(
+              startX + j * squareSide,
+              startY + i * squareSide,
+              squareSide,
+              shape.color,
+              0.95
+            );
           }
         }
       }
     }
 
-    function drawScoreAndCombos(layout) {
-      ctx.fillStyle = "rgb(135, 135, 135)";
-
-      if (!layout.isPortrait) {
-        const pad = layout.padding;
-        // High Score
-        const hsSize = Math.max(16, Math.floor(pad / 2.2));
-        ctx.font = `bold ${hsSize}px 'Courier New', monospace`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillText("HIGH SCORE", Math.floor(pad / 3), Math.floor(pad / 6));
-        ctx.fillText(
-          String(gameState.highestScore),
-          Math.floor(pad / 3),
-          Math.floor(pad / 6) + hsSize + 4
-        );
-
-        // Current Score
-        const scSize = Math.max(24, Math.floor(pad / 1.35));
-        ctx.font = `bold ${scSize}px 'Courier New', monospace`;
+    function drawFloatingTexts() {
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 1.2;
+        ft.alpha -= 0.018;
+        if (ft.alpha <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = ft.alpha;
+        ctx.font = "900 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(String(gameState.score), layout.width / 2, pad / 2);
-
-        // Combo history (sol taraf)
-        const comboSize = Math.max(13, Math.floor(pad / 3.2));
-        ctx.font = `bold ${comboSize}px 'Courier New', monospace`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "bottom";
-        const msgs = [...gameState.combos[0]].reverse();
-        const baseY = layout.height / 2 + (msgs.length * (comboSize + 6)) / 2;
-        const leftX = Math.floor(pad / 3);
-        msgs.forEach((msg, i) => {
-          ctx.fillText(msg, leftX, baseY - i * (comboSize + 6));
-        });
-      } else {
-        // Mobil üst bilgi
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.font = "bold 14px 'Courier New', monospace";
-        ctx.fillText(`HIGH: ${gameState.highestScore}`, 14, 14);
-
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = "bold 34px 'Courier New', monospace";
-        ctx.fillText(String(gameState.score), layout.width / 2, 48);
-
-        // Son kombo bilgisi (ızgara altında)
-        const latestCombo = gameState.combos[0][gameState.combos[0].length - 1];
-        const prevClear =
-          gameState.combos[0].length > 1
-            ? gameState.combos[0][gameState.combos[0].length - 2]
-            : "";
-        ctx.font = "bold 14px 'Courier New', monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "top";
-        const infoText = prevClear ? `${prevClear}  |  ${latestCombo}` : latestCombo;
-        ctx.fillText(infoText, layout.width / 2, layout.gridPosY + layout.gridSide + 6);
+        ctx.fillStyle = "#ffe24a";
+        ctx.shadowColor = "rgba(0,0,0,0.5)";
+        ctx.shadowBlur = 6;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
       }
-    }
-
-    function drawGameOver(layout) {
-      gameOverAlpha = Math.min(0.65, gameOverAlpha + 0.05);
-      ctx.fillStyle = `rgba(220, 220, 220, ${gameOverAlpha})`;
-      ctx.fillRect(0, 0, layout.width, layout.height);
-
-      const isRecord =
-        gameState.score > 0 && gameState.score >= gameState.highestScore;
-      const msg = isRecord ? "NEW RECORD" : "GAME OVER";
-
-      ctx.fillStyle = "rgb(80, 80, 80)";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      const titleSize = Math.max(32, Math.floor(Math.min(layout.width, layout.height) / 10));
-      ctx.font = `bold ${titleSize}px 'Courier New', monospace`;
-      ctx.fillText(msg, layout.width / 2, layout.height * 0.38);
-
-      const scoreSize = Math.max(28, Math.floor(titleSize * 0.85));
-      ctx.font = `bold ${scoreSize}px 'Courier New', monospace`;
-      ctx.fillText(String(gameState.score), layout.width / 2, layout.height * 0.55);
-
-      const boxW = Math.min(layout.width * 0.75, 420);
-      const boxH = 50;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.fillRect(
-        layout.width / 2 - boxW / 2,
-        layout.height * 0.72 - boxH / 2,
-        boxW,
-        boxH
-      );
-      ctx.fillStyle = "#000";
-      ctx.font = "bold 18px Arial, sans-serif";
-      ctx.fillText(
-        "Tap or press SPACE to restart",
-        layout.width / 2,
-        layout.height * 0.72
-      );
-    }
-
-    function restartGame() {
-      gameState.reset();
-      chosenShape = -1;
-      isDragging = false;
-      currentPlacement = null;
-      gameOverAlpha = 0;
-      fadeAlpha = 1;
-      transitionIn = true;
-      lastComboCount = gameState.combos[0].length;
     }
 
     function tryPlaceChosen() {
@@ -915,31 +1340,96 @@
         currentPlacement.col
       );
       if (res.valid) {
+        if (res.linesCleared > 0) {
+          playClearSound();
+          triggerVibrate(30);
+          const layout = getLayout();
+          floatingTexts.push({
+            text: res.clearText || `COMBO ${gameState.combos[1]}`,
+            x: layout.width / 2,
+            y: layout.gridPosY + layout.gridSide / 2,
+            alpha: 1,
+          });
+        } else {
+          playPlaceSound();
+          triggerVibrate(12);
+        }
         chosenShape = -1;
         currentPlacement = null;
       }
     }
 
+    function restartGame() {
+      gameState.reset();
+      chosenShape = -1;
+      isDragging = false;
+      currentPlacement = null;
+      floatingTexts = [];
+      gameOverShown = false;
+      gameOverOverlay.classList.remove("open");
+      settingsOverlay.classList.remove("open");
+    }
+
     // =========================================================================
-    // KLAVYE, FARE VE DOKUNMATİK OLAYLARI
+    // KONTROLLER (Dokunmatik + Fare + Klavye)
     // =========================================================================
-    resetBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      restartGame();
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (gameState.gameOver || settingsOverlay.classList.contains("open")) return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+
+      for (const box of shapeHitboxes) {
+        if (
+          pointerX >= box.x &&
+          pointerX <= box.x + box.w &&
+          pointerY >= box.y &&
+          pointerY <= box.y + box.h
+        ) {
+          chosenShape = box.idx;
+          isDragging = true;
+          triggerVibrate(8);
+          return;
+        }
+      }
+
+      if (chosenShape !== -1) {
+        currentPlacement = computePlacement(getLayout(), pointerX, pointerY);
+        tryPlaceChosen();
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (isDragging && chosenShape !== -1) {
+        currentPlacement = computePlacement(getLayout(), pointerX, pointerY);
+        if (currentPlacement) {
+          tryPlaceChosen();
+        }
+        isDragging = false;
+        chosenShape = -1;
+      }
     });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        restartGame();
+        if (settingsOverlay.classList.contains("open")) {
+          settingsOverlay.classList.remove("open");
+        } else {
+          restartGame();
+        }
         return;
       }
       if (e.code === "Space") {
         e.preventDefault();
-        if (gameState.gameOver) {
-          restartGame();
-        } else {
-          tryPlaceChosen();
-        }
+        if (gameState.gameOver) restartGame();
+        else tryPlaceChosen();
         return;
       }
       if (!gameState.gameOver) {
@@ -947,9 +1437,8 @@
         const k = e.key.toLowerCase();
         if (k in keyMap) {
           const idx = keyMap[k];
-          if (chosenShape === idx) {
-            chosenShape = -1;
-          } else if (gameState.currentShapes[idx] && gameState.currentShapes[idx].form) {
+          if (chosenShape === idx) chosenShape = -1;
+          else if (gameState.currentShapes[idx] && gameState.currentShapes[idx].form) {
             chosenShape = idx;
             isDragging = false;
           }
@@ -957,92 +1446,101 @@
       }
     });
 
-    function onPointerDown(x, y) {
-      pointerX = x;
-      pointerY = y;
-
-      if (gameState.gameOver) {
-        restartGame();
-        return;
-      }
-
-      // Parçalardan birine tıklandı/dokunuldu mu?
-      for (const box of shapeHitboxes) {
-        if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) {
-          chosenShape = box.idx;
-          isDragging = true;
-          return;
-        }
-      }
-
-      // Parça zaten seçiliyse tahtaya yerleştir
-      if (chosenShape !== -1) {
-        currentPlacement = computePlacement(getLayout(), x, y);
-        tryPlaceChosen();
-      }
-    }
-
-    function onPointerMove(x, y) {
-      pointerX = x;
-      pointerY = y;
-    }
-
-    function onPointerUp(x, y) {
-      pointerX = x;
-      pointerY = y;
-      if (isDragging && chosenShape !== -1) {
-        currentPlacement = computePlacement(getLayout(), x, y);
-        if (currentPlacement) {
-          tryPlaceChosen();
-        }
-        isDragging = false;
-        chosenShape = -1;
-      }
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      onPointerDown(e.clientX, e.clientY);
+    // =========================================================================
+    // AYARLAR VE OYUN SONU BUTONLARI
+    // =========================================================================
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      settingsOverlay.classList.add("open");
     });
-    window.addEventListener("pointermove", (e) => {
-      onPointerMove(e.clientX, e.clientY);
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      settingsOverlay.classList.remove("open");
     });
-    window.addEventListener("pointerup", (e) => {
-      onPointerUp(e.clientX, e.clientY);
+    settingsOverlay.addEventListener("click", (e) => {
+      if (e.target === settingsOverlay) settingsOverlay.classList.remove("open");
+    });
+
+    const soundToggle = document.getElementById("soundToggle");
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.classList.toggle("off", !soundEnabled);
+    });
+
+    const bgmToggle = document.getElementById("bgmToggle");
+    bgmToggle.addEventListener("click", () => {
+      toggleBGM(!bgmEnabled);
+      bgmToggle.classList.toggle("off", !bgmEnabled);
+    });
+
+    const vibToggle = document.getElementById("vibToggle");
+    const vibDot = document.getElementById("vibDot");
+    function updateVibUI() {
+      vibToggle.classList.toggle("off", vibLevel === 0);
+      vibDot.style.left = vibLevel === 0 ? "15%" : vibLevel === 1 ? "50%" : "85%";
+    }
+    updateVibUI();
+
+    document.getElementById("vibMinus").addEventListener("click", (e) => {
+      e.stopPropagation();
+      vibLevel = Math.max(0, vibLevel - 1);
+      updateVibUI();
+    });
+    document.getElementById("vibPlus").addEventListener("click", (e) => {
+      e.stopPropagation();
+      vibLevel = Math.min(2, vibLevel + 1);
+      updateVibUI();
+      triggerVibrate(15);
+    });
+    vibToggle.addEventListener("click", () => {
+      vibLevel = vibLevel === 0 ? 1 : 0;
+      updateVibUI();
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", restartGame);
+    document.getElementById("playAgainBtn").addEventListener("click", restartGame);
+
+    document.getElementById("skinBtn").addEventListener("click", () => {
+      skinMode = skinMode === "default" ? "classic" : "default";
+      document.getElementById("skinLabel").textContent =
+        skinMode === "default" ? "Default Skin" : "Classic Skin";
+      showToast(skinMode === "default" ? "3D Tema Aktif" : "Klasik Tema Aktif");
+    });
+
+    document.getElementById("moreGamesBtn").addEventListener("click", () => {
+      showToast("Yakında yeni oyunlar eklenecek!");
+    });
+    document.getElementById("moreSettingsBtn").addEventListener("click", () => {
+      showToast("Tüm ayarlar bu menüde aktif.");
     });
 
     // =========================================================================
-    // ANA OYUN DÖNGÜSÜ
+    // ANA DÖNGÜ
     // =========================================================================
     function loop() {
-      const currentComboCount = gameState.combos[0].length;
-      if (currentComboCount > lastComboCount) {
-        playClearSound();
-      }
-      lastComboCount = currentComboCount;
-
       const layout = getLayout();
 
-      ctx.fillStyle = BACKGROUND_COLOR;
+      // Arka plan gradient (Screenshot 1)
+      const bg = ctx.createLinearGradient(0, 0, 0, layout.height);
+      bg.addColorStop(0, "#3c5090");
+      bg.addColorStop(1, "#33457d");
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, layout.width, layout.height);
 
-      drawGrid(layout);
-      drawShapes(layout);
-      drawScoreAndCombos(layout);
+      drawCenterScore(layout);
+      drawBoard(layout);
+      drawTray(layout);
 
       if (chosenShape !== -1) {
-        drawCursor(layout);
+        drawDraggedPiece(layout);
       }
 
-      if (gameState.gameOver) {
-        drawGameOver(layout);
-      }
+      drawFloatingTexts();
 
-      if (transitionIn) {
-        fadeAlpha = Math.max(0, fadeAlpha - 0.06);
-        ctx.fillStyle = `rgba(220, 220, 220, ${fadeAlpha})`;
-        ctx.fillRect(0, 0, layout.width, layout.height);
-        if (fadeAlpha <= 0) transitionIn = false;
+      if (gameState.gameOver && !gameOverShown) {
+        gameOverShown = true;
+        finalScoreText.textContent = String(gameState.score);
+        setTimeout(() => {
+          if (gameState.gameOver) gameOverOverlay.classList.add("open");
+        }, 450);
       }
 
       requestAnimationFrame(loop);
@@ -1052,4 +1550,3 @@
   </script>
 </body>
 </html>
-
