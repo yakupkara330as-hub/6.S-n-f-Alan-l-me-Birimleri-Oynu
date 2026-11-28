@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f19">
-<title>Car Dealership Simulator 2</title>
+<meta name="theme-color" content="#070b14">
+<title>Car Dealership Simulator 2 — 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root {
-    --bg: #0b0f19;
-    --card: #141b2d;
-    --card-2: #1c253d;
-    --border: rgba(255,255,255,0.08);
-    --text: #f1f5f9;
+    --bg: #070b14;
+    --panel: #101727;
+    --card: #162036;
+    --card2: #1e2a45;
+    --border: rgba(255,255,255,0.09);
+    --text: #f8fafc;
     --muted: #94a3b8;
     --primary: #3b82f6;
-    --primary-glow: rgba(59,130,246,0.35);
     --success: #10b981;
     --warning: #f59e0b;
     --danger: #ef4444;
@@ -28,9 +29,9 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: #050810;
+    background: #03050a;
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
@@ -43,25 +44,26 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+    overflow: hidden;
   }
 
   /* Header */
   header {
-    padding: 12px 14px 10px;
-    background: linear-gradient(180deg, #111827 0%, var(--bg) 100%);
+    padding: 10px 12px 8px;
+    background: rgba(10, 15, 28, 0.92);
     border-bottom: 1px solid var(--border);
+    z-index: 10;
     flex-shrink: 0;
   }
   .top-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .brand {
-    font-weight: 800;
-    font-size: 15px;
+    font-weight: 900;
+    font-size: 14px;
     letter-spacing: 0.4px;
     display: flex;
     align-items: center;
@@ -71,219 +73,274 @@
     background: linear-gradient(135deg, #3b82f6, #8b5cf6);
     padding: 2px 6px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 10px;
   }
-  .header-actions {
-    display: flex;
-    gap: 6px;
-  }
+  .header-btns { display: flex; gap: 6px; }
   .icon-btn {
     background: var(--card);
     border: 1px solid var(--border);
     color: var(--text);
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
     cursor: pointer;
     touch-action: manipulation;
   }
-  .stats-grid {
+  .stats-row {
     display: grid;
     grid-template-columns: 1.4fr 0.8fr 0.8fr;
-    gap: 8px;
+    gap: 6px;
   }
   .stat-pill {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 6px 10px;
+    border-radius: 9px;
+    padding: 5px 8px;
   }
-  .stat-label {
-    font-size: 10px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .stat-val {
-    font-size: 14px;
-    font-weight: 700;
-    margin-top: 2px;
-  }
+  .stat-label { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 13px; font-weight: 800; margin-top: 1px; }
   .money-val { color: var(--success); }
 
-  /* Main scrollable area */
-  main {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px 14px 86px;
-    -webkit-overflow-scrolling: touch;
+  /* 3D Viewport */
+  #stageWrap {
+    position: relative;
+    height: 34dvh;
+    min-height: 205px;
+    max-height: 290px;
+    background: radial-gradient(circle at 50% 45%, #16233d 0%, #070b14 80%);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow: hidden;
+    touch-action: none;
   }
-  .section-head {
+  #stageWrap.drive-full {
+    position: fixed;
+    inset: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    height: 100dvh;
+    max-height: none;
+    z-index: 60;
+    border: none;
+  }
+  #glCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .stage-hud {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .stage-car-tag {
+    background: rgba(7, 11, 20, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 10px;
+  }
+  .stage-car-tag b { font-size: 13px; display: block; }
+  .stage-car-tag span { font-size: 11px; color: var(--muted); }
+  .stage-hint {
+    background: rgba(7, 11, 20, 0.72);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* Drive HUD overlay */
+  #driveHud {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 65;
+  }
+  #driveHud.open { display: flex; }
+  .drive-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, rgba(7,11,20,0.88), transparent);
+    pointer-events: auto;
   }
-  .section-title {
-    font-size: 16px;
-    font-weight: 700;
+  .drive-stat {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
   }
+  .drive-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+    background: linear-gradient(0deg, rgba(7,11,20,0.92), transparent);
+    pointer-events: auto;
+  }
+  .ctrl-btn {
+    height: 60px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(30, 41, 59, 0.85);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    touch-action: none;
+  }
+  .ctrl-btn.nitro { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+  .ctrl-btn:active { transform: scale(0.95); }
+
+  /* Main Panel */
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 82px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .sec-title { font-size: 15px; font-weight: 800; }
   .badge {
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     padding: 3px 8px;
     border-radius: 20px;
-    background: var(--card-2);
+    background: var(--card2);
     color: var(--muted);
     border: 1px solid var(--border);
   }
-  .badge.green { background: rgba(16,185,129,0.15); color: var(--success); border-color: rgba(16,185,129,0.3); }
-  .badge.blue { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: rgba(59,130,246,0.3); }
-  .badge.amber { background: rgba(245,158,11,0.15); color: var(--warning); border-color: rgba(245,158,11,0.3); }
-  .badge.red { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.3); }
+  .badge.green { background: rgba(16,185,129,0.16); color: var(--success); border-color: rgba(16,185,129,0.35); }
+  .badge.blue { background: rgba(59,130,246,0.16); color: #60a5fa; border-color: rgba(59,130,246,0.35); }
+  .badge.amber { background: rgba(245,158,11,0.16); color: var(--warning); border-color: rgba(245,158,11,0.35); }
 
-  /* Car Cards */
-  .car-card {
+  /* Cards */
+  .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 12px;
-    margin-bottom: 12px;
-    position: relative;
-    overflow: hidden;
+    border-radius: 14px;
+    padding: 11px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
   }
-  .car-card.locked {
-    opacity: 0.55;
+  .card.selected {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px rgba(59,130,246,0.4);
   }
-  .car-top {
+  .card.locked { opacity: 0.5; }
+  .card-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 8px;
+    margin-bottom: 8px;
   }
-  .car-name {
-    font-size: 15px;
-    font-weight: 700;
-  }
-  .car-sub {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .car-price {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--success);
-    text-align: right;
-  }
-  .car-visual {
-    height: 86px;
-    margin: 8px 0;
-    background: radial-gradient(ellipse at center, rgba(59,130,246,0.12) 0%, rgba(11,15,25,0.4) 75%);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-  .car-visual svg {
-    width: 190px;
-    height: 76px;
-    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.6));
-  }
-  .car-bars {
+  .car-name { font-size: 14px; font-weight: 800; }
+  .car-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .car-price { font-size: 14px; font-weight: 800; color: var(--success); text-align: right; }
+
+  .bars {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 6px;
+    margin-bottom: 9px;
   }
   .bar-box {
-    background: rgba(0,0,0,0.22);
-    padding: 6px 8px;
+    background: rgba(0,0,0,0.24);
+    padding: 5px 8px;
     border-radius: 8px;
   }
   .bar-head {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 10px;
     color: var(--muted);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .bar-track {
-    height: 6px;
+    height: 5px;
     background: rgba(255,255,255,0.08);
     border-radius: 4px;
     overflow: hidden;
   }
-  .bar-fill {
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.3s ease;
-  }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.25s; }
 
   /* Buttons */
-  .btn-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
   .btn {
     flex: 1;
-    min-height: 40px;
-    padding: 8px 12px;
+    min-height: 38px;
+    padding: 7px 10px;
     border-radius: 10px;
     border: none;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
     color: #fff;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     touch-action: manipulation;
-    transition: transform 0.08s ease, opacity 0.15s;
   }
   .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: linear-gradient(135deg, #2563eb, #3b82f6); box-shadow: 0 4px 12px var(--primary-glow); }
+  .btn:disabled { opacity: 0.45; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #3b82f6); }
   .btn-success { background: linear-gradient(135deg, #059669, #10b981); }
   .btn-warning { background: linear-gradient(135deg, #d97706, #f59e0b); color: #111; }
   .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
   .btn-purple { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
-  .btn-ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
 
-  /* Upgrade Cards */
   .upgrade-card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 10px;
+    padding: 11px;
+    margin-bottom: 9px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
   }
-  .upgrade-info h4 { margin: 0 0 4px; font-size: 14px; }
-  .upgrade-info p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .upgrade-card h4 { margin: 0 0 3px; font-size: 13px; }
+  .upgrade-card p { margin: 0; font-size: 11px; color: var(--muted); }
 
-  /* Bottom Navigation */
+  /* Bottom Nav */
   nav {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    background: rgba(17, 24, 39, 0.96);
+    background: rgba(10, 15, 28, 0.96);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    padding: 5px 6px calc(6px + env(safe-area-inset-bottom));
     z-index: 20;
   }
   .nav-btn {
@@ -293,31 +350,26 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 3px;
+    gap: 2px;
     padding: 6px 2px;
     border-radius: 10px;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10px;
+    font-weight: 700;
     cursor: pointer;
     position: relative;
-    touch-action: manipulation;
   }
-  .nav-btn .ico { font-size: 18px; }
-  .nav-btn.active {
-    color: #60a5fa;
-    background: rgba(59,130,246,0.12);
-  }
+  .nav-btn .ico { font-size: 17px; }
+  .nav-btn.active { color: #60a5fa; background: rgba(59,130,246,0.14); }
   .nav-dot {
     position: absolute;
-    top: 4px;
+    top: 3px;
     right: 18%;
     background: var(--danger);
     color: #fff;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 800;
-    min-width: 16px;
-    height: 16px;
+    min-width: 15px;
+    height: 15px;
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -329,158 +381,92 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.75);
+    background: rgba(0,0,0,0.72);
     backdrop-filter: blur(4px);
     display: none;
     align-items: flex-end;
     justify-content: center;
-    z-index: 50;
+    z-index: 80;
   }
   .modal-backdrop.open { display: flex; }
   .modal-sheet {
     width: 100%;
     max-width: 480px;
-    background: #111827;
+    background: #101727;
     border-top: 1px solid var(--border);
-    border-radius: 22px 22px 0 0;
-    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
-    max-height: 88dvh;
+    border-radius: 20px 20px 0 0;
+    padding: 15px 15px calc(18px + env(safe-area-inset-bottom));
+    max-height: 82dvh;
     overflow-y: auto;
-    animation: slideUp 0.2s ease-out;
-  }
-  @keyframes slideUp {
-    from { transform: translateY(40px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
   }
   .modal-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
-  .modal-title { font-size: 17px; font-weight: 800; }
+  .modal-title { font-size: 16px; font-weight: 800; }
   .close-btn {
-    background: var(--card-2);
+    background: var(--card2);
     border: none;
     color: var(--text);
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
   }
   .range-box {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 12px;
+    padding: 10px;
     margin: 10px 0;
   }
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--primary);
-    height: 28px;
-  }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 26px; }
   .color-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    margin: 10px 0;
+    margin: 8px 0;
   }
-  .color-swatch {
-    height: 40px;
+  .swatch {
+    height: 38px;
     border-radius: 10px;
     border: 2px solid transparent;
     cursor: pointer;
   }
-  .color-swatch.selected {
-    border-color: #fff;
-    box-shadow: 0 0 0 2px var(--primary);
+  .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--primary); }
+
+  .empty-box {
+    text-align: center;
+    padding: 24px 14px;
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 12px;
   }
 
-  /* Toast */
   #toast {
     position: fixed;
-    top: 14px;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%) translateY(-80px);
     background: #1e293b;
     color: #fff;
-    border: 1px solid rgba(255,255,255,0.15);
-    padding: 10px 16px;
+    border: 1px solid rgba(255,255,255,0.16);
+    padding: 9px 15px;
     border-radius: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    z-index: 100;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 120;
     box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     transition: transform 0.25s ease;
     max-width: 90%;
     text-align: center;
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
-
-  /* Driving Mini-Game Overlay */
-  #driveOverlay {
-    position: fixed;
-    inset: 0;
-    background: #070b14;
-    z-index: 80;
-    display: none;
-    flex-direction: column;
-    max-width: 480px;
-    margin: 0 auto;
-  }
-  #driveOverlay.open { display: flex; }
-  .drive-hud {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    background: #111827;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    font-weight: 700;
-  }
-  #driveCanvas {
-    flex: 1;
-    width: 100%;
-    display: block;
-    background: #1e293b;
-    touch-action: none;
-  }
-  .drive-controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
-    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
-    background: #0f172a;
-    border-top: 1px solid var(--border);
-  }
-  .ctrl-btn {
-    height: 58px;
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: #1e293b;
-    color: #fff;
-    font-size: 20px;
-    font-weight: 800;
-    touch-action: none;
-  }
-  .ctrl-btn.nitro {
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
-  }
-  .ctrl-btn:active { transform: scale(0.95); }
-
-  .empty-box {
-    text-align: center;
-    padding: 36px 16px;
-    background: var(--card);
-    border: 1px dashed var(--border);
-    border-radius: 16px;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .empty-box div { font-size: 34px; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -488,108 +474,100 @@
 <div id="app">
   <header>
     <div class="top-row">
-      <div class="brand">🚗 CAR DEALERSHIP <span>SIM 2</span></div>
-      <div class="header-actions">
-        <button class="icon-btn" id="btnSound" title="Ses">🔊</button>
-        <button class="icon-btn" id="btnNextDay" title="Yeni Gün">🌙</button>
+      <div class="brand">🏎️ CAR DEALERSHIP <span>SIM 2 • 3D</span></div>
+      <div class="header-btns">
+        <button class="icon-btn" id="btnSound">🔊</button>
+        <button class="icon-btn" id="btnNextDay">🌙</button>
       </div>
     </div>
-    <div class="stats-grid">
-      <div class="stat-pill">
-        <div class="stat-label">Bakiye</div>
-        <div class="stat-val money-val" id="uiMoney">0 ₺</div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-label">Gün</div>
-        <div class="stat-val" id="uiDay">1</div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-label">Seviye</div>
-        <div class="stat-val" id="uiLevel">Lv.1</div>
-      </div>
+    <div class="stats-row">
+      <div class="stat-pill"><div class="stat-label">Bakiye</div><div class="stat-val money-val" id="uiMoney">0 ₺</div></div>
+      <div class="stat-pill"><div class="stat-label">Gün</div><div class="stat-val" id="uiDay">1</div></div>
+      <div class="stat-pill"><div class="stat-label">Seviye</div><div class="stat-val" id="uiLevel">Lv.1</div></div>
     </div>
   </header>
+
+  <!-- 3D Showroom & 3D Drive Viewport -->
+  <div id="stageWrap">
+    <canvas id="glCanvas"></canvas>
+    <div class="stage-hud" id="showroomHud">
+      <div class="stage-car-tag">
+        <b id="stageTitle">Showroom 3D</b>
+        <span id="stageSub">İncelemek için bir araca dokun</span>
+      </div>
+      <div class="stage-hint">👆 360° Döndür</div>
+    </div>
+    <div id="driveHud">
+      <div class="drive-top">
+        <div class="drive-stat" style="color:#60a5fa" id="hudSpeed">0 km/s</div>
+        <div class="drive-stat" style="color:#10b981" id="hudEarned">+0 ₺</div>
+        <button class="icon-btn" id="btnExitDrive" style="width:36px;height:36px">✕</button>
+      </div>
+      <div class="drive-controls">
+        <button class="ctrl-btn" id="btnLeft">⬅️</button>
+        <button class="ctrl-btn nitro" id="btnNitro">🔥 NİTRO</button>
+        <button class="ctrl-btn" id="btnRight">➡️</button>
+      </div>
+    </div>
+  </div>
 
   <main id="mainView"></main>
 
   <nav>
     <button class="nav-btn active" data-tab="garage">
-      <span class="ico">🏢</span>
-      <span>Galerim</span>
+      <span class="ico">🏢</span><span>Galerim</span>
       <span class="nav-dot" id="dotOffers" style="display:none">0</span>
     </button>
-    <button class="nav-btn" data-tab="market">
-      <span class="ico">🛒</span>
-      <span>Oto Pazarı</span>
-    </button>
-    <button class="nav-btn" data-tab="upgrades">
-      <span class="ico">⚡</span>
-      <span>Geliştir</span>
-    </button>
-    <button class="nav-btn" data-tab="stats">
-      <span class="ico">📊</span>
-      <span>Profil</span>
-    </button>
+    <button class="nav-btn" data-tab="market"><span class="ico">🛒</span><span>Oto Pazarı</span></button>
+    <button class="nav-btn" data-tab="upgrades"><span class="ico">⚡</span><span>Geliştir</span></button>
+    <button class="nav-btn" data-tab="stats"><span class="ico">📊</span><span>Profil</span></button>
   </nav>
 </div>
 
-<!-- Modal -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-sheet" id="modalContent"></div>
 </div>
-
-<!-- Toast -->
 <div id="toast"></div>
-
-<!-- Test Drive Overlay -->
-<div id="driveOverlay">
-  <div class="drive-hud">
-    <span id="hudCarName">Test Sürüşü</span>
-    <span id="hudSpeed" style="color:#60a5fa">0 km/s</span>
-    <span id="hudScore" style="color:#10b981">+0 ₺</span>
-    <button class="icon-btn" id="btnExitDrive" style="width:30px;height:30px;font-size:13px">✕</button>
-  </div>
-  <canvas id="driveCanvas"></canvas>
-  <div class="drive-controls">
-    <button class="ctrl-btn" id="btnLeft">⬅️</button>
-    <button class="ctrl-btn nitro" id="btnNitro">🔥 GAZ</button>
-    <button class="ctrl-btn" id="btnRight">➡️</button>
-  </div>
-</div>
 
 <script>
 (() => {
   'use strict';
 
-  const SAVE_KEY = 'cds2_mobile_save_v1';
+  if (typeof THREE === 'undefined') {
+    document.getElementById('stageWrap').innerHTML =
+      '<div style="display:flex;height:100%;align-items:center;justify-content:center;padding:20px;text-align:center;color:#f87171;font-size:13px">3D motoru (Three.js) yüklenemedi. Lütfen internet bağlantını kontrol edip sayfayı yenile.</div>';
+    return;
+  }
+
+  const SAVE_KEY = 'cds2_3d_mobile_v1';
 
   const CAR_CATALOG = [
-    { brand: 'Tofaş', model: 'Şahin 1.6', type: 'sedan', tier: 1, base: 185000, minLv: 1, speed: 150 },
+    { brand: 'Tofaş', model: 'Şahin 1.6', type: 'sedan', tier: 1, base: 185000, minLv: 1, speed: 155 },
     { brand: 'Fiat', model: 'Egea 1.4 Fire', type: 'sedan', tier: 1, base: 420000, minLv: 1, speed: 175 },
-    { brand: 'Renault', model: 'Clio 1.0 TCe', type: 'hatch', tier: 1, base: 510000, minLv: 1, speed: 185 },
-    { brand: 'Honda', model: 'Civic FD6', type: 'sedan', tier: 2, base: 640000, minLv: 1, speed: 205 },
+    { brand: 'Renault', model: 'Clio TCe', type: 'hatch', tier: 1, base: 510000, minLv: 1, speed: 185 },
+    { brand: 'Honda', model: 'Civic FD6', type: 'sedan', tier: 2, base: 650000, minLv: 1, speed: 205 },
     { brand: 'VW', model: 'Golf 7.5 GTI', type: 'hatch', tier: 2, base: 920000, minLv: 2, speed: 235 },
     { brand: 'BMW', model: 'E46 330ci', type: 'sport', tier: 2, base: 860000, minLv: 2, speed: 240 },
     { brand: 'Mercedes', model: 'C200 AMG', type: 'sedan', tier: 3, base: 1650000, minLv: 3, speed: 245 },
-    { brand: 'Audi', model: 'A5 Sportback', type: 'sport', tier: 3, base: 1950000, minLv: 3, speed: 250 },
-    { brand: 'Range Rover', model: 'Evoque R-Dynamic', type: 'suv', tier: 3, base: 2400000, minLv: 4, speed: 225 },
+    { brand: 'Audi', model: 'A5 Sportback', type: 'sport', tier: 3, base: 1950000, minLv: 3, speed: 255 },
+    { brand: 'Range Rover', model: 'Evoque', type: 'suv', tier: 3, base: 2400000, minLv: 4, speed: 225 },
     { brand: 'BMW', model: 'M4 Competition', type: 'sport', tier: 4, base: 4200000, minLv: 5, speed: 290 },
-    { brand: 'Porsche', model: '911 Carrera S', type: 'super', tier: 5, base: 6800000, minLv: 6, speed: 310 },
-    { brand: 'Lamborghini', model: 'Huracán EVO', type: 'super', tier: 5, base: 11500000, minLv: 7, speed: 335 }
+    { brand: 'Porsche', model: '911 Carrera S', type: 'super', tier: 5, base: 6800000, minLv: 6, speed: 315 },
+    { brand: 'Lamborghini', model: 'Huracán EVO', type: 'super', tier: 5, base: 11500000, minLv: 7, speed: 340 }
   ];
 
   const COLORS = [
     { name: 'Gece Siyahı', hex: '#1e293b' },
     { name: 'İnci Beyazı', hex: '#e2e8f0' },
     { name: 'Yarış Kırmızısı', hex: '#ef4444' },
-    { name: 'Safir Mavi', hex: '#3b82f6' },
+    { name: 'Safir Mavi', hex: '#2563eb' },
     { name: 'Zümrüt Yeşil', hex: '#10b981' },
     { name: 'Güneş Sarısı', hex: '#f59e0b' },
     { name: 'Metalik Mor', hex: '#8b5cf6' },
     { name: 'Nardo Gri', hex: '#64748b' }
   ];
 
-  const CUSTOMER_NAMES = ['Ahmet Y.', 'Mehmet K.', 'Burak T.', 'Elif S.', 'Caner D.', 'Zeynep A.', 'Emre B.', 'Mert Ö.', 'Selin G.', 'Oğuzhan P.'];
+  const BUYERS = ['Ahmet Y.', 'Mehmet K.', 'Burak T.', 'Elif S.', 'Caner D.', 'Zeynep A.', 'Emre B.', 'Mert Ö.', 'Selin G.', 'Oğuzhan P.'];
 
   const DEFAULT_STATE = () => ({
     money: 350000,
@@ -598,29 +576,21 @@
     level: 1,
     sound: true,
     garageCap: 2,
-    upgrades: {
-      marketing: 0,
-      haggle: 0,
-      workshop: 0
-    },
+    upgrades: { marketing: 0, haggle: 0, workshop: 0 },
     garage: [],
     market: [],
-    stats: {
-      bought: 0,
-      sold: 0,
-      profit: 0,
-      driveEarned: 0
-    },
+    stats: { bought: 0, sold: 0, profit: 0, driveEarned: 0 },
     nextId: 1
   });
 
   let state = loadState();
   let activeTab = 'garage';
+  let previewCarId = null;
   let toastTimer = null;
 
-  // --- Audio (Web Audio API - zero external files) ---
+  // --- Audio ---
   let audioCtx = null;
-  function playTone(freq, dur = 0.08, type = 'sine', vol = 0.08) {
+  function playTone(freq, dur = 0.08, type = 'sine', vol = 0.07) {
     if (!state.sound) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -637,11 +607,11 @@
       osc.stop(audioCtx.currentTime + dur);
     } catch (_) {}
   }
-  function sfxCash() { playTone(880, 0.08, 'triangle', 0.1); setTimeout(() => playTone(1320, 0.14, 'triangle', 0.1), 70); }
-  function sfxClick() { playTone(520, 0.04, 'sine', 0.05); }
-  function sfxError() { playTone(200, 0.14, 'sawtooth', 0.07); }
+  const sfxCash = () => { playTone(880, 0.08, 'triangle', 0.09); setTimeout(() => playTone(1320, 0.14, 'triangle', 0.09), 70); };
+  const sfxClick = () => playTone(540, 0.04, 'sine', 0.05);
+  const sfxError = () => playTone(190, 0.15, 'sawtooth', 0.07);
 
-  // --- Utils ---
+  // --- Helpers ---
   const fmt = n => Math.round(n).toLocaleString('tr-TR') + ' ₺';
   const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -651,1058 +621,905 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch (_) {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
   }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return DEFAULT_STATE();
-      const parsed = JSON.parse(raw);
-      return Object.assign(DEFAULT_STATE(), parsed, {
-        upgrades: Object.assign({ marketing: 0, haggle: 0, workshop: 0 }, parsed.upgrades || {}),
-        stats: Object.assign({ bought: 0, sold: 0, profit: 0, driveEarned: 0 }, parsed.stats || {})
+      const p = JSON.parse(raw);
+      return Object.assign(DEFAULT_STATE(), p, {
+        upgrades: Object.assign({ marketing: 0, haggle: 0, workshop: 0 }, p.upgrades || {}),
+        stats: Object.assign({ bought: 0, sold: 0, profit: 0, driveEarned: 0 }, p.stats || {})
       });
-    } catch (_) {
-      return DEFAULT_STATE();
-    }
+    } catch (_) { return DEFAULT_STATE(); }
   }
 
-  function addXP(amount) {
-    state.xp += amount;
+  function addXP(val) {
+    state.xp += val;
     const need = state.level * 120;
     if (state.xp >= need) {
       state.xp -= need;
       state.level++;
       sfxCash();
-      showToast(`🎉 Seviye Atladın! Yeni Seviye: Lv.${state.level}`);
+      showToast(`🎉 Seviye Atladın! Lv.${state.level}`);
     }
   }
 
-  // --- SVG Car Renderer ---
-  function renderCarSVG(car) {
-    const c = car.color || '#3b82f6';
+  // =========================================================
+  // THREE.JS 3D ENGINE (SHOWROOM + 3D HIGHWAY DRIVE)
+  // =========================================================
+  const stageWrap = document.getElementById('stageWrap');
+  const canvas = document.getElementById('glCanvas');
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b14);
+  scene.fog = new THREE.FogExp2(0x070b14, 0.022);
+
+  const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 160);
+
+  // Lights
+  const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.9);
+  scene.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  dirLight.position.set(6, 12, 8);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  scene.add(dirLight);
+
+  const rimLight = new THREE.PointLight(0x3b82f6, 2.2, 18);
+  rimLight.position.set(-5, 3, -5);
+  scene.add(rimLight);
+
+  const warmLight = new THREE.PointLight(0xf59e0b, 1.3, 16);
+  warmLight.position.set(5, 3, -4);
+  scene.add(warmLight);
+
+  // --- Showroom Group ---
+  const showroomGroup = new THREE.Group();
+  scene.add(showroomGroup);
+
+  const floorGeo = new THREE.CircleGeometry(14, 48);
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x0c1322, roughness: 0.35, metalness: 0.65 });
+  const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+  floorMesh.rotation.x = -Math.PI / 2;
+  floorMesh.receiveShadow = true;
+  showroomGroup.add(floorMesh);
+
+  const gridHelper = new THREE.GridHelper(24, 24, 0x2563eb, 0x16223a);
+  gridHelper.position.y = 0.01;
+  showroomGroup.add(gridHelper);
+
+  // Turntable platform
+  const platform = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.75, 2.95, 0.14, 48),
+    new THREE.MeshStandardMaterial({ color: 0x141e33, roughness: 0.25, metalness: 0.75 })
+  );
+  platform.position.y = 0.07;
+  platform.receiveShadow = true;
+  showroomGroup.add(platform);
+
+  const neonRing = new THREE.Mesh(
+    new THREE.TorusGeometry(2.82, 0.035, 12, 64),
+    new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
+  );
+  neonRing.rotation.x = Math.PI / 2;
+  neonRing.position.y = 0.14;
+  showroomGroup.add(neonRing);
+
+  const carHolder = new THREE.Group();
+  carHolder.position.y = 0.14;
+  showroomGroup.add(carHolder);
+
+  // --- Procedural 3D Car Builder ---
+  function buildCar3D(car) {
+    const group = new THREE.Group();
     const isSport = car.type === 'sport' || car.type === 'super';
     const isSuv = car.type === 'suv';
     const isHatch = car.type === 'hatch';
 
-    let bodyPath = 'M22,52 L28,36 L58,32 L85,18 L138,18 L162,33 L182,38 L184,52 Z';
-    let winPath = 'M64,33 L87,22 L134,22 L154,33 Z';
+    const bodyW = isSport ? 1.92 : 1.82;
+    const bodyL = isSport ? 4.35 : (isHatch ? 3.85 : 4.2);
+    const bodyH = isSuv ? 0.72 : (isSport ? 0.50 : 0.60);
+    const bodyY = isSuv ? 0.70 : (isSport ? 0.52 : 0.58);
 
-    if (isSport) {
-      bodyPath = 'M16,52 L26,38 L66,33 L94,20 L144,21 L170,35 L186,42 L185,52 Z';
-      winPath = 'M72,33 L95,24 L138,24 L158,34 Z';
-    } else if (isSuv) {
-      bodyPath = 'M20,52 L24,33 L54,30 L72,14 L154,14 L172,30 L184,36 L184,52 Z';
-      winPath = 'M60,30 L76,18 L148,18 L162,30 Z';
-    } else if (isHatch) {
-      bodyPath = 'M24,52 L30,36 L58,32 L80,17 L146,17 L166,34 L176,40 L176,52 Z';
-      winPath = 'M64,32 L83,21 L140,21 L156,32 Z';
+    const roughness = clamp(0.18 + (100 - (car.clean ?? 100)) * 0.006, 0.16, 0.85);
+    const paintMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(car.color || '#3b82f6'),
+      metalness: 0.65,
+      roughness
+    });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.4 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0b1526, metalness: 0.9, roughness: 0.08 });
+    const headMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const rimMat = new THREE.MeshStandardMaterial({
+      color: car.sportPack ? 0xf59e0b : 0xdbeafe,
+      metalness: 0.85,
+      roughness: 0.2
+    });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+
+    // Main Chassis
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(bodyW, bodyH, bodyL), paintMat);
+    chassis.position.y = bodyY;
+    chassis.castShadow = true;
+    chassis.receiveShadow = true;
+    group.add(chassis);
+
+    // Lower bumper skirt
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.04, 0.16, bodyL + 0.06), darkMat);
+    skirt.position.y = bodyY - bodyH / 2 + 0.05;
+    group.add(skirt);
+
+    // Cabin
+    const cabW = bodyW * 0.84;
+    const cabH = isSuv ? 0.62 : (isSport ? 0.44 : 0.52);
+    const cabL = isSuv ? bodyL * 0.62 : (isHatch ? bodyL * 0.56 : bodyL * 0.48);
+    const cabZ = isSport ? -0.18 : (isSuv ? -0.15 : -0.1);
+
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(cabW, cabH, cabL), paintMat);
+    cabin.position.set(0, bodyY + bodyH / 2 + cabH / 2 - 0.04, cabZ);
+    cabin.castShadow = true;
+    group.add(cabin);
+
+    // Windows (slightly wider/longer than cabin core for realistic glass band)
+    const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(cabW + 0.03, cabH * 0.68, cabL * 0.84), glassMat);
+    sideGlass.position.copy(cabin.position);
+    group.add(sideGlass);
+
+    const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(cabW * 0.86, cabH * 0.68, cabL + 0.03), glassMat);
+    frontGlass.position.copy(cabin.position);
+    group.add(frontGlass);
+
+    // Front Grille
+    const grille = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.5, bodyH * 0.36, 0.06), darkMat);
+    grille.position.set(0, bodyY - 0.05, bodyL / 2 + 0.02);
+    group.add(grille);
+
+    // Headlights (+Z is front)
+    [-0.62, 0.62].forEach(x => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.06), headMat);
+      hl.position.set(x, bodyY + 0.06, bodyL / 2 + 0.02);
+      group.add(hl);
+
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.06), tailMat);
+      tl.position.set(x, bodyY + 0.08, -bodyL / 2 - 0.02);
+      group.add(tl);
+    });
+
+    // Side mirrors
+    [-bodyW / 2 - 0.09, bodyW / 2 + 0.09].forEach(x => {
+      const mir = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.14), paintMat);
+      mir.position.set(x, bodyY + bodyH / 2 + 0.08, cabZ + cabL * 0.36);
+      group.add(mir);
+    });
+
+    // Spoiler if sportPack or supercar
+    if (car.sportPack || car.type === 'super') {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.92, 0.06, 0.34), darkMat);
+      wing.position.set(0, bodyY + bodyH / 2 + 0.24, -bodyL / 2 + 0.22);
+      group.add(wing);
+      [-0.52, 0.52].forEach(x => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.14), darkMat);
+        leg.position.set(x, bodyY + bodyH / 2 + 0.12, -bodyL / 2 + 0.22);
+        group.add(leg);
+      });
     }
 
-    const spoiler = (car.sportPack || car.type === 'super')
-      ? `<path d="M168,32 L184,24 L186,28 L172,35 Z" fill="#0f172a"/>` : '';
+    // Dirt spots if dirty
+    if ((car.clean ?? 100) < 70) {
+      const dirtMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 1 });
+      for (let i = 0; i < 6; i++) {
+        const spot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.35), dirtMat);
+        spot.position.set((i % 2 ? 1 : -1) * (bodyW / 2 + 0.01), bodyY - 0.14, -1.2 + i * 0.45);
+        group.add(spot);
+      }
+    }
 
-    const dirtOverlay = car.clean < 75
-      ? `<g opacity="${((100 - car.clean) / 130).toFixed(2)}">
-          <circle cx="65" cy="48" r="5" fill="#78350f"/>
-          <circle cx="115" cy="46" r="7" fill="#78350f"/>
-          <circle cx="145" cy="49" r="4" fill="#78350f"/>
-          <ellipse cx="95" cy="50" rx="18" ry="4" fill="#92400e"/>
-        </g>` : '';
+    // Wheels
+    const wheelR = isSuv ? 0.39 : 0.34;
+    const wheelW = 0.26;
+    const wheels = [];
+    const wx = bodyW / 2 - 0.04;
+    const wz = bodyL * 0.31;
 
-    const damageOverlay = car.condition < 75
-      ? `<g stroke="#fca5a5" stroke-width="1.6" opacity="0.85">
-          <path d="M44,39 L55,44 M49,38 L46,45"/>
-          <path d="M118,37 L132,42"/>
-        </g>` : '';
+    [[-wx, wz], [wx, wz], [-wx, -wz], [wx, -wz]].forEach(([x, z]) => {
+      const wg = new THREE.Group();
+      wg.position.set(x, wheelR, z);
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 20), tireMat);
+      tire.rotation.z = Math.PI / 2;
+      tire.castShadow = true;
+      wg.add(tire);
 
-    const rimColor = car.sportPack ? '#f59e0b' : '#cbd5e1';
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.62, wheelR * 0.62, wheelW + 0.02, 12), rimMat);
+      rim.rotation.z = Math.PI / 2;
+      wg.add(rim);
 
-    return `
-      <svg viewBox="0 0 200 72" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="102" cy="60" rx="82" ry="6" fill="rgba(0,0,0,0.45)"/>
-        ${spoiler}
-        <path d="${bodyPath}" fill="${c}" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
-        <path d="${winPath}" fill="#0f172a" opacity="0.82"/>
-        <path d="${winPath}" fill="url(#glassGrad)" opacity="0.35"/>
-        <rect x="20" y="42" width="9" height="4" rx="2" fill="#fef08a"/>
-        <rect x="174" y="42" width="9" height="4" rx="2" fill="#ef4444"/>
-        ${dirtOverlay}
-        ${damageOverlay}
-        <g>
-          <circle cx="52" cy="53" r="11" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-          <circle cx="52" cy="53" r="5.5" fill="${rimColor}"/>
-          <circle cx="152" cy="53" r="11" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-          <circle cx="152" cy="53" r="5.5" fill="${rimColor}"/>
-        </g>
-        <defs>
-          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-      </svg>
-    `;
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(wheelW + 0.04, wheelR * 1.1, 0.06), darkMat);
+      wg.add(spoke);
+
+      group.add(wg);
+      wheels.push(wg);
+    });
+
+    // Nitro flames (hidden in showroom)
+    const flames = [];
+    [-0.42, 0.42].forEach(x => {
+      const f = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.85, 8),
+        new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.9 })
+      );
+      f.rotation.x = -Math.PI / 2;
+      f.position.set(x, bodyY - 0.18, -bodyL / 2 - 0.42);
+      f.visible = false;
+      group.add(f);
+      flames.push(f);
+    });
+
+    group.userData = { wheels, flames };
+    return group;
   }
 
-  // --- Market & Valuation Logic ---
+  // Showroom camera orbit controls (touch & mouse drag)
+  let orbitYaw = 0.65;
+  let orbitPitch = 0.28;
+  let autoSpin = true;
+  let dragging = false;
+  let lastPtrX = 0;
+  let lastPtrY = 0;
+
+  canvas.addEventListener('pointerdown', e => {
+    if (driveMode) return;
+    dragging = true;
+    autoSpin = false;
+    lastPtrX = e.clientX;
+    lastPtrY = e.clientY;
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragging || driveMode) return;
+    const dx = e.clientX - lastPtrX;
+    const dy = e.clientY - lastPtrY;
+    lastPtrX = e.clientX;
+    lastPtrY = e.clientY;
+    orbitYaw -= dx * 0.011;
+    orbitPitch = clamp(orbitPitch + dy * 0.006, 0.12, 0.82);
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+
+  function updateShowroomCar(car) {
+    while (carHolder.children.length > 0) carHolder.remove(carHolder.children[0]);
+    if (!car) {
+      document.getElementById('stageTitle').textContent = 'Galeri 3D Showroom';
+      document.getElementById('stageSub').textContent = 'Oto Pazarından bir araç seç veya satın al';
+      return;
+    }
+    const mesh = buildCar3D(car);
+    carHolder.add(mesh);
+    document.getElementById('stageTitle').textContent = `${car.brand} ${car.model}`;
+    document.getElementById('stageSub').textContent = `${car.year} • Kondisyon %${car.condition} • Temizlik %${car.clean}`;
+  }
+
+  // --- 3D Highway Drive Group ---
+  const driveGroup = new THREE.Group();
+  driveGroup.visible = false;
+  scene.add(driveGroup);
+
+  const roadW = 10.5;
+  const roadMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(roadW, 220),
+    new THREE.MeshStandardMaterial({ color: 0x161f30, roughness: 0.85 })
+  );
+  roadMesh.rotation.x = -Math.PI / 2;
+  roadMesh.position.z = -70;
+  roadMesh.receiveShadow = true;
+  driveGroup.add(roadMesh);
+
+  // Side neon barriers
+  [-roadW / 2 - 0.18, roadW / 2 + 0.18].forEach(x => {
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.48, 220),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x1d4ed8, emissiveIntensity: 0.55 })
+    );
+    bar.position.set(x, 0.24, -70);
+    driveGroup.add(bar);
+  });
+
+  // Lane dashes & roadside pillars
+  const roadProps = [];
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
+  for (let i = 0; i < 18; i++) {
+    const z = 10 - i * 10;
+    const row = new THREE.Group();
+    row.position.z = z;
+    [-roadW / 6, roadW / 6].forEach(lx => {
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 3.6), dashMat);
+      dash.rotation.x = -Math.PI / 2;
+      dash.position.set(lx, 0.02, 0);
+      row.add(dash);
+    });
+    if (i % 2 === 0) {
+      [-roadW / 2 - 1.3, roadW / 2 + 1.3].forEach(px => {
+        const pole = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.4, 0.2), poleMat);
+        pole.position.set(px, 2.2, 0);
+        row.add(pole);
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.25), lampMat);
+        lamp.position.set(px > 0 ? px - 0.35 : px + 0.35, 4.35, 0);
+        row.add(lamp);
+      });
+    }
+    driveGroup.add(row);
+    roadProps.push(row);
+  }
+
+  let driveMode = false;
+  let driveCarData = null;
+  let drivePlayerMesh = null;
+  let driveEnemies = [];
+  let driveCoins = [];
+  let driveEarned = 0;
+  let driveSpeed = 30;
+  let spawnEnemyT = 0;
+  let spawnCoinT = 0;
+  const keys = { left: false, right: false, nitro: false };
+  const LANES = [-roadW / 3, 0, roadW / 3];
+
+  function startDrive3D(carId) {
+    const car = state.garage.find(c => c.id === carId);
+    if (!car) return;
+    sfxClick();
+    driveMode = true;
+    driveCarData = car;
+    driveEarned = 0;
+    driveSpeed = 28 + (car.speed - 140) * 0.13;
+    spawnEnemyT = 0.8;
+    spawnCoinT = 0.5;
+
+    // Clear old entities
+    driveEnemies.forEach(e => driveGroup.remove(e.mesh));
+    driveCoins.forEach(c => driveGroup.remove(c.mesh));
+    driveEnemies = [];
+    driveCoins = [];
+    if (drivePlayerMesh) driveGroup.remove(drivePlayerMesh);
+
+    drivePlayerMesh = buildCar3D(car);
+    drivePlayerMesh.rotation.y = Math.PI; // face -Z (forward into highway)
+    drivePlayerMesh.position.set(0, 0, 0);
+    driveGroup.add(drivePlayerMesh);
+
+    showroomGroup.visible = false;
+    driveGroup.visible = true;
+    stageWrap.classList.add('drive-full');
+    document.getElementById('showroomHud').style.display = 'none';
+    document.getElementById('driveHud').classList.add('open');
+    resizeRenderer();
+  }
+
+  function exitDrive3D(crashed = false) {
+    if (!driveMode) return;
+    driveMode = false;
+    keys.left = keys.right = keys.nitro = false;
+
+    driveGroup.visible = false;
+    showroomGroup.visible = true;
+    stageWrap.classList.remove('drive-full');
+    document.getElementById('showroomHud').style.display = 'flex';
+    document.getElementById('driveHud').classList.remove('open');
+    camera.fov = 46;
+    camera.updateProjectionMatrix();
+    resizeRenderer();
+
+    if (driveCarData) {
+      if (driveEarned > 0) {
+        state.money += driveEarned;
+        state.stats.driveEarned += driveEarned;
+        addXP(20);
+      }
+      if (crashed) {
+        driveCarData.condition = Math.max(20, driveCarData.condition - 8);
+        sfxError();
+        showToast(`💥 Kaza! -%8 kondisyon • Kazanç: +${fmt(driveEarned)}`);
+      } else if (driveEarned > 0) {
+        sfxCash();
+        showToast(`🏁 3D Test Sürüşü bitti! +${fmt(driveEarned)}`);
+      }
+      saveState();
+      render();
+    }
+    driveCarData = null;
+  }
+
+  function resizeRenderer() {
+    const w = Math.max(280, stageWrap.clientWidth);
+    const h = Math.max(180, stageWrap.clientHeight);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resizeRenderer);
+  resizeRenderer();
+
+  // --- Main 3D Render Loop ---
+  let prevTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+
+    if (!driveMode) {
+      if (autoSpin) orbitYaw += dt * 0.38;
+      const radius = 6.2;
+      camera.position.set(
+        Math.sin(orbitYaw) * Math.cos(orbitPitch) * radius,
+        1.1 + Math.sin(orbitPitch) * radius,
+        Math.cos(orbitYaw) * Math.cos(orbitPitch) * radius
+      );
+      camera.lookAt(0, 0.85, 0);
+      neonRing.material.color.setHSL((now * 0.00012) % 1, 0.85, 0.55);
+    } else if (drivePlayerMesh) {
+      const curSpd = driveSpeed * (keys.nitro ? 1.55 : 1.0);
+      const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+
+      drivePlayerMesh.position.x = clamp(
+        drivePlayerMesh.position.x + steer * 9.5 * dt,
+        -roadW / 2 + 1.15,
+        roadW / 2 - 1.15
+      );
+      // Smooth body roll & steering angle
+      drivePlayerMesh.rotation.z = THREE.MathUtils.lerp(drivePlayerMesh.rotation.z, steer * 0.09, dt * 10);
+      drivePlayerMesh.rotation.y = THREE.MathUtils.lerp(drivePlayerMesh.rotation.y, Math.PI - steer * 0.14, dt * 10);
+
+      // Spin wheels & toggle nitro flames
+      drivePlayerMesh.userData.wheels.forEach(w => { w.rotation.x += curSpd * dt * 0.65; });
+      drivePlayerMesh.userData.flames.forEach(f => {
+        f.visible = keys.nitro;
+        if (keys.nitro) f.scale.y = 0.8 + Math.random() * 0.6;
+      });
+
+      // Dynamic camera follow + speed FOV
+      const targetFov = keys.nitro ? 64 : 52;
+      camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 6);
+      camera.updateProjectionMatrix();
+      camera.position.set(
+        THREE.MathUtils.lerp(camera.position.x, drivePlayerMesh.position.x * 0.55, dt * 7),
+        3.5,
+        6.8
+      );
+      camera.lookAt(drivePlayerMesh.position.x * 0.35, 1.0, -14);
+
+      // Scroll road props
+      roadProps.forEach(row => {
+        row.position.z += curSpd * dt;
+        if (row.position.z > 16) row.position.z -= 180;
+      });
+
+      // Spawn oncoming traffic
+      spawnEnemyT -= dt;
+      if (spawnEnemyT <= 0) {
+        spawnEnemyT = keys.nitro ? 0.65 : 0.95;
+        const laneX = LANES[rand(0, 2)];
+        const col = ['#64748b', '#ef4444', '#f59e0b', '#e2e8f0'][rand(0, 3)];
+        const eMesh = buildCar3D({ type: 'sedan', color: col, clean: 90, sportPack: false });
+        eMesh.position.set(laneX, 0, -115);
+        driveGroup.add(eMesh);
+        driveEnemies.push({ mesh: eMesh, spd: curSpd * 0.72 });
+      }
+
+      // Spawn 3D gold coins
+      spawnCoinT -= dt;
+      if (spawnCoinT <= 0) {
+        spawnCoinT = 0.65;
+        const laneX = LANES[rand(0, 2)];
+        const coin = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 0.55, 0.14, 16),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, metalness: 0.8, roughness: 0.2 })
+        );
+        coin.rotation.z = Math.PI / 2;
+        coin.position.set(laneX, 0.85, -115);
+        driveGroup.add(coin);
+        driveCoins.push({ mesh: coin });
+      }
+
+      // Update coins
+      for (let i = driveCoins.length - 1; i >= 0; i--) {
+        const c = driveCoins[i];
+        c.mesh.position.z += curSpd * dt;
+        c.mesh.rotation.y += dt * 4;
+        if (Math.abs(c.mesh.position.x - drivePlayerMesh.position.x) < 1.35 &&
+            Math.abs(c.mesh.position.z - drivePlayerMesh.position.z) < 2.2) {
+          driveEarned += 3000 * driveCarData.tier;
+          playTone(1040, 0.06, 'sine', 0.08);
+          driveGroup.remove(c.mesh);
+          driveCoins.splice(i, 1);
+        } else if (c.mesh.position.z > 12) {
+          driveGroup.remove(c.mesh);
+          driveCoins.splice(i, 1);
+        }
+      }
+
+      // Update traffic & check collisions
+      for (let i = driveEnemies.length - 1; i >= 0; i--) {
+        const e = driveEnemies[i];
+        e.mesh.position.z += e.spd * dt;
+        if (Math.abs(e.mesh.position.x - drivePlayerMesh.position.x) < 1.65 &&
+            Math.abs(e.mesh.position.z - drivePlayerMesh.position.z) < 3.6) {
+          exitDrive3D(true);
+          return;
+        }
+        if (e.mesh.position.z > 14) {
+          driveGroup.remove(e.mesh);
+          driveEnemies.splice(i, 1);
+        }
+      }
+
+      document.getElementById('hudSpeed').textContent = `${Math.round(curSpd * 4.5)} km/s`;
+      document.getElementById('hudEarned').textContent = `+${fmt(driveEarned)}`;
+    }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+
+  // =========================================================
+  // GAMEPLAY LOGIC
+  // =========================================================
   function calcTrueValue(car) {
-    const condFactor = 0.65 + (car.condition / 100) * 0.35;
-    const cleanFactor = 0.90 + (car.clean / 100) * 0.10;
-    const kmFactor = clamp(1.06 - (car.km / 400000) * 0.25, 0.78, 1.06);
-    const packFactor = car.sportPack ? 1.15 : 1.0;
-    return Math.round((car.baseValue * condFactor * cleanFactor * kmFactor * packFactor) / 1000) * 1000;
+    const condF = 0.65 + (car.condition / 100) * 0.35;
+    const cleanF = 0.90 + (car.clean / 100) * 0.10;
+    const kmF = clamp(1.06 - (car.km / 400000) * 0.25, 0.78, 1.06);
+    const packF = car.sportPack ? 1.15 : 1.0;
+    return Math.round((car.baseValue * condF * cleanF * kmF * packF) / 1000) * 1000;
   }
 
   function generateMarket() {
-    const available = CAR_CATALOG.filter(c => c.minLv <= state.level + 1);
+    const avail = CAR_CATALOG.filter(c => c.minLv <= state.level + 1);
     const list = [];
-    const count = 5;
-
-    for (let i = 0; i < count; i++) {
-      // Ensure at least 2 affordable cars for early game
-      const pool = (i < 2)
-        ? available.filter(c => c.base <= Math.max(550000, state.money * 1.35))
-        : available;
-      const pickPool = pool.length ? pool : available;
-      const tpl = pickPool[rand(0, pickPool.length - 1)];
-      const col = COLORS[rand(0, COLORS.length - 1)];
-      const year = rand(2006, 2025);
-      const km = rand(18, 240) * 1000;
-      const condition = rand(48, 96);
-      const clean = rand(30, 95);
-
+    for (let i = 0; i < 5; i++) {
+      const pool = i < 2 ? avail.filter(c => c.base <= Math.max(550000, state.money * 1.35)) : avail;
+      const pick = (pool.length ? pool : avail)[rand(0, (pool.length ? pool : avail).length - 1)];
       const car = {
         id: state.nextId++,
-        brand: tpl.brand,
-        model: tpl.model,
-        type: tpl.type,
-        tier: tpl.tier,
-        speed: tpl.speed,
-        baseValue: tpl.base,
-        year,
-        km,
-        condition,
-        clean,
-        color: col.hex,
-        sportPack: false,
-        locked: false,
-        patience: 3
+        brand: pick.brand, model: pick.model, type: pick.type, tier: pick.tier,
+        speed: pick.speed, baseValue: pick.base,
+        year: rand(2007, 2025), km: rand(18, 240) * 1000,
+        condition: rand(48, 96), clean: rand(30, 95),
+        color: COLORS[rand(0, COLORS.length - 1)].hex,
+        sportPack: false, locked: false, patience: 3
       };
-
-      const trueVal = calcTrueValue(car);
-      // Seller asking price varies from bargain (0.85x) to overpriced (1.14x)
-      const askMult = rand(86, 113) / 100;
-      car.askPrice = Math.round((trueVal * askMult) / 1000) * 1000;
-      car.minPrice = Math.round((car.askPrice * (rand(78, 89) / 100)) / 1000) * 1000;
+      const tv = calcTrueValue(car);
+      car.askPrice = Math.round((tv * rand(86, 113) / 100) / 1000) * 1000;
+      car.minPrice = Math.round((car.askPrice * rand(78, 89) / 100) / 1000) * 1000;
       list.push(car);
     }
     state.market = list;
   }
 
-  function generateOffersForCar(car) {
+  function generateOffers(car) {
     if (!car.listed) return;
     if (!car.offers) car.offers = [];
-    const trueVal = calcTrueValue(car);
-    const marketingBonus = 1 + state.upgrades.marketing * 0.04;
-    const ratio = car.listPrice / (trueVal * marketingBonus);
-
-    // Higher ratio = lower chance of offer
-    let count = 0;
-    if (ratio <= 1.05) count = rand(1, 2);
-    else if (ratio <= 1.22) count = rand(0, 2);
-    else if (ratio <= 1.38) count = Math.random() < 0.45 ? 1 : 0;
-
-    for (let i = 0; i < count && car.offers.length < 3; i++) {
-      const offerMult = clamp(rand(84, 102) / 100, 0.80, 1.02);
-      const maxWilling = Math.round((trueVal * marketingBonus * rand(102, 118) / 100) / 1000) * 1000;
-      const offerPrice = Math.min(
-        Math.round((car.listPrice * offerMult) / 1000) * 1000,
-        maxWilling
-      );
+    const tv = calcTrueValue(car);
+    const mkt = 1 + state.upgrades.marketing * 0.04;
+    const ratio = car.listPrice / (tv * mkt);
+    let cnt = ratio <= 1.05 ? rand(1, 2) : (ratio <= 1.24 ? rand(0, 2) : (Math.random() < 0.45 ? 1 : 0));
+    for (let i = 0; i < cnt && car.offers.length < 3; i++) {
+      const maxW = Math.round((tv * mkt * rand(103, 118) / 100) / 1000) * 1000;
+      const offerP = Math.min(Math.round((car.listPrice * rand(85, 102) / 100) / 1000) * 1000, maxW);
       car.offers.push({
         id: state.nextId++,
-        buyer: CUSTOMER_NAMES[rand(0, CUSTOMER_NAMES.length - 1)],
-        price: offerPrice,
-        maxPrice: Math.round(offerPrice * (1 + rand(6, 14) / 100) / 1000) * 1000,
+        buyer: BUYERS[rand(0, BUYERS.length - 1)],
+        price: offerP,
+        maxPrice: Math.round(offerP * (1 + rand(6, 14) / 100) / 1000) * 1000,
         countered: false
       });
     }
   }
 
-  // --- Next Day ---
   function nextDay() {
     sfxClick();
     state.day++;
-    const rent = Math.round(state.garageCap * 2500);
+    const rent = state.garageCap * 2500;
     if (state.money >= rent) state.money -= rent;
     generateMarket();
-    state.garage.forEach(car => {
-      if (car.listed) generateOffersForCar(car);
-    });
+    state.garage.forEach(c => { if (c.listed) generateOffers(c); });
     saveState();
     render();
     showToast(`☀️ Gün ${state.day} başladı! Kira: -${fmt(rent)}`);
   }
 
-  // --- Rendering ---
+  function syncPreviewCar() {
+    const list = activeTab === 'market' ? state.market : state.garage;
+    let car = list.find(c => c.id === previewCarId) || list[0] || state.market[0] || null;
+    previewCarId = car ? car.id : null;
+    updateShowroomCar(car);
+  }
+
+  function barCol(v) { return v >= 80 ? '#10b981' : (v >= 50 ? '#f59e0b' : '#ef4444'); }
+
   function renderHeader() {
     document.getElementById('uiMoney').textContent = fmt(state.money);
     document.getElementById('uiDay').textContent = `Gün ${state.day}`;
     document.getElementById('uiLevel').textContent = `Lv.${state.level}`;
     document.getElementById('btnSound').textContent = state.sound ? '🔊' : '🔇';
-
-    const totalOffers = state.garage.reduce((sum, c) => sum + (c.offers ? c.offers.length : 0), 0);
+    const tot = state.garage.reduce((s, c) => s + (c.offers ? c.offers.length : 0), 0);
     const dot = document.getElementById('dotOffers');
-    if (totalOffers > 0) {
-      dot.style.display = 'flex';
-      dot.textContent = totalOffers;
-    } else {
-      dot.style.display = 'none';
-    }
+    dot.style.display = tot > 0 ? 'flex' : 'none';
+    dot.textContent = tot;
   }
 
   function render() {
     renderHeader();
+    syncPreviewCar();
     const main = document.getElementById('mainView');
-    if (activeTab === 'garage') renderGarage(main);
-    else if (activeTab === 'market') renderMarket(main);
-    else if (activeTab === 'upgrades') renderUpgrades(main);
-    else renderStats(main);
-  }
 
-  function barColor(val) {
-    if (val >= 80) return '#10b981';
-    if (val >= 50) return '#f59e0b';
-    return '#ef4444';
-  }
-
-  function renderGarage(container) {
-    let html = `
-      <div class="section-head">
-        <div class="section-title">Galerim (${state.garage.length}/${state.garageCap})</div>
-        <button class="badge blue" style="cursor:pointer" onclick="window._app.switchTab('market')">+ Araç Al</button>
-      </div>
-    `;
-
-    if (state.garage.length === 0) {
-      html += `
-        <div class="empty-box">
-          <div>🚘</div>
-          <b>Galerin şu an boş!</b><br>
-          Oto Pazarı'na git, pazarlık yaparak ucuza araç al, yıka, tamir et ve kârla sat.
-          <div style="margin-top:14px">
-            <button class="btn btn-primary" onclick="window._app.switchTab('market')">Oto Pazarına Git</button>
+    if (activeTab === 'garage') {
+      let html = `<div class="sec-head"><div class="sec-title">Galerim (${state.garage.length}/${state.garageCap})</div>
+        <button class="badge blue" style="cursor:pointer" onclick="window._g.tab('market')">+ Araç Al</button></div>`;
+      if (!state.garage.length) {
+        html += `<div class="empty-box"><b>Galerin boş!</b><br>Oto Pazarından araç al, 3D incele, bakım yapıp kârla sat.
+          <div style="margin-top:10px"><button class="btn btn-primary" onclick="window._g.tab('market')">Oto Pazarına Git</button></div></div>`;
+      } else {
+        state.garage.forEach(c => {
+          const tv = calcTrueValue(c);
+          const oc = c.offers ? c.offers.length : 0;
+          html += `
+            <div class="card ${previewCarId === c.id ? 'selected' : ''}" onclick="window._g.preview(${c.id})">
+              <div class="card-top">
+                <div>
+                  <div class="car-name">${c.brand} ${c.model} ${c.sportPack ? '🔥' : ''}</div>
+                  <div class="car-sub">${c.year} • ${c.km.toLocaleString('tr-TR')} km • Piyasa: ${fmt(tv)}</div>
+                </div>
+                ${c.listed ? `<span class="badge green">${fmt(c.listPrice)}</span>` : `<span class="badge">Beklemede</span>`}
+              </div>
+              <div class="bars">
+                <div class="bar-box"><div class="bar-head"><span>Kondisyon</span><span>%${c.condition}</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${c.condition}%;background:${barCol(c.condition)}"></div></div></div>
+                <div class="bar-box"><div class="bar-head"><span>Temizlik</span><span>%${c.clean}</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${c.clean}%;background:${barCol(c.clean)}"></div></div></div>
+              </div>
+              <div class="btn-row" onclick="event.stopPropagation()">
+                <button class="btn btn-ghost" onclick="window._g.service(${c.id})">🔧 Bakım</button>
+                <button class="btn btn-purple" onclick="window._g.drive(${c.id})">🏎️ 3D Sür</button>
+                ${c.listed
+                  ? `<button class="btn btn-success" onclick="window._g.offers(${c.id})">💬 Teklif (${oc})</button>`
+                  : `<button class="btn btn-primary" onclick="window._g.sell(${c.id})">🏷️ Sat</button>`}
+              </div>
+            </div>`;
+        });
+      }
+      main.innerHTML = html;
+    } else if (activeTab === 'market') {
+      let html = `<div class="sec-head"><div class="sec-title">Oto Pazarı (3D İncele)</div><span class="badge amber">Günlük İlan</span></div>`;
+      if (!state.market.length) {
+        html += `<div class="empty-box">Bugünkü ilanlar tükendi.<div style="margin-top:10px"><button class="btn btn-primary" onclick="window._g.nextDay()">Yeni Gün</button></div></div>`;
+      } else {
+        state.market.forEach(c => {
+          const isDeal = c.askPrice <= calcTrueValue(c) * 0.96;
+          html += `
+            <div class="card ${previewCarId === c.id ? 'selected' : ''} ${c.locked ? 'locked' : ''}" onclick="window._g.preview(${c.id})">
+              <div class="card-top">
+                <div>
+                  <div class="car-name">${c.brand} ${c.model}</div>
+                  <div class="car-sub">${c.year} • ${c.km.toLocaleString('tr-TR')} km</div>
+                </div>
+                <div><div class="car-price">${fmt(c.askPrice)}</div>${isDeal ? '<span class="badge green">Fırsat!</span>' : ''}</div>
+              </div>
+              <div class="bars">
+                <div class="bar-box"><div class="bar-head"><span>Kondisyon</span><span>%${c.condition}</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${c.condition}%;background:${barCol(c.condition)}"></div></div></div>
+                <div class="bar-box"><div class="bar-head"><span>Temizlik</span><span>%${c.clean}</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${c.clean}%;background:${barCol(c.clean)}"></div></div></div>
+              </div>
+              <div class="btn-row" onclick="event.stopPropagation()">
+                ${c.locked
+                  ? `<button class="btn btn-ghost" disabled>Satıcı Vazgeçti</button>`
+                  : `<button class="btn btn-primary" onclick="window._g.buyModal(${c.id})">🤝 Pazarlık Yap / Al</button>`}
+              </div>
+            </div>`;
+        });
+      }
+      main.innerHTML = html;
+    } else if (activeTab === 'upgrades') {
+      const capC = state.garageCap * 220000;
+      const mktC = (state.upgrades.marketing + 1) * 180000;
+      const hagC = (state.upgrades.haggle + 1) * 160000;
+      const wrkC = (state.upgrades.workshop + 1) * 150000;
+      main.innerHTML = `
+        <div class="sec-head"><div class="sec-title">Galeri Geliştirmeleri</div><span class="badge blue">Yatırım</span></div>
+        <div class="upgrade-card"><div><h4>🏢 Kapasite (${state.garageCap} Araç)</h4><p>Galeri kapasitesini +2 artırır.</p></div>
+          <button class="btn btn-primary" style="flex:0 0 110px" ${state.garageCap >= 10 ? 'disabled' : ''} onclick="window._g.upgrade('cap',${capC})">${state.garageCap >= 10 ? 'MAKS' : fmt(capC)}</button></div>
+        <div class="upgrade-card"><div><h4>📢 Reklam (Lv.${state.upgrades.marketing}/5)</h4><p>Müşteri tekliflerini +%4 artırır.</p></div>
+          <button class="btn btn-primary" style="flex:0 0 110px" ${state.upgrades.marketing >= 5 ? 'disabled' : ''} onclick="window._g.upgrade('marketing',${mktC})">${state.upgrades.marketing >= 5 ? 'MAKS' : fmt(mktC)}</button></div>
+        <div class="upgrade-card"><div><h4>🤝 Pazarlık (Lv.${state.upgrades.haggle}/5)</h4><p>Satıcılar daha düşük teklifi kabul eder.</p></div>
+          <button class="btn btn-primary" style="flex:0 0 110px" ${state.upgrades.haggle >= 5 ? 'disabled' : ''} onclick="window._g.upgrade('haggle',${hagC})">${state.upgrades.haggle >= 5 ? 'MAKS' : fmt(hagC)}</button></div>
+        <div class="upgrade-card"><div><h4>🔧 Servis İndirimi (Lv.${state.upgrades.workshop}/5)</h4><p>Bakım & boya masrafını %12 azaltır.</p></div>
+          <button class="btn btn-primary" style="flex:0 0 110px" ${state.upgrades.workshop >= 5 ? 'disabled' : ''} onclick="window._g.upgrade('workshop',${wrkC})">${state.upgrades.workshop >= 5 ? 'MAKS' : fmt(wrkC)}</button></div>
+      `;
+    } else {
+      const need = state.level * 120;
+      const pct = clamp(Math.round((state.xp / need) * 100), 0, 100);
+      main.innerHTML = `
+        <div class="sec-head"><div class="sec-title">Galeri Profili</div><span class="badge blue">Lv.${state.level}</span></div>
+        <div class="card">
+          <div class="bar-head"><span>Seviye XP</span><span>${state.xp} / ${need}</span></div>
+          <div class="bar-track" style="height:8px;margin-bottom:12px"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#3b82f6,#8b5cf6)"></div></div>
+          <div class="bars">
+            <div class="bar-box"><div class="stat-label">Alınan</div><div class="stat-val">${state.stats.bought}</div></div>
+            <div class="bar-box"><div class="stat-label">Satılan</div><div class="stat-val">${state.stats.sold}</div></div>
+            <div class="bar-box"><div class="stat-label">Toplam Kâr</div><div class="stat-val money-val">${fmt(state.stats.profit)}</div></div>
+            <div class="bar-box"><div class="stat-label">3D Sürüş Geliri</div><div class="stat-val" style="color:#60a5fa">${fmt(state.stats.driveEarned)}</div></div>
           </div>
         </div>
+        <button class="btn btn-danger" style="width:100%" onclick="window._g.reset()">🗑️ Oyunu Sıfırla</button>
       `;
-      container.innerHTML = html;
-      return;
     }
-
-    state.garage.forEach(car => {
-      const trueVal = calcTrueValue(car);
-      const offerCount = car.offers ? car.offers.length : 0;
-      html += `
-        <div class="car-card">
-          <div class="car-top">
-            <div>
-              <div class="car-name">${car.brand} ${car.model} ${car.sportPack ? '🔥' : ''}</div>
-              <div class="car-sub">${car.year} • ${car.km.toLocaleString('tr-TR')} km • Piyasa: ${fmt(trueVal)}</div>
-            </div>
-            <div>
-              ${car.listed
-                ? `<span class="badge green">Satışta: ${fmt(car.listPrice)}</span>`
-                : `<span class="badge">Beklemede</span>`}
-            </div>
-          </div>
-          <div class="car-visual">${renderCarSVG(car)}</div>
-          <div class="car-bars">
-            <div class="bar-box">
-              <div class="bar-head"><span>Kondisyon</span><span>%${car.condition}</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${car.condition}%;background:${barColor(car.condition)}"></div></div>
-            </div>
-            <div class="bar-box">
-              <div class="bar-head"><span>Temizlik</span><span>%${car.clean}</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${car.clean}%;background:${barColor(car.clean)}"></div></div>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-ghost" onclick="window._app.openService(${car.id})">🔧 Bakım & Boya</button>
-            <button class="btn btn-purple" onclick="window._app.startDrive(${car.id})">🏁 Test Sür</button>
-            ${car.listed
-              ? `<button class="btn btn-success" onclick="window._app.openOffers(${car.id})">💬 Teklifler (${offerCount})</button>`
-              : `<button class="btn btn-primary" onclick="window._app.openSellModal(${car.id})">🏷️ Satışa Koy</button>`}
-          </div>
-        </div>
-      `;
-    });
-
-    container.innerHTML = html;
-  }
-
-  function renderMarket(container) {
-    let html = `
-      <div class="section-head">
-        <div class="section-title">Oto Pazarı</div>
-        <span class="badge amber">Günlük İlanlar</span>
-      </div>
-    `;
-
-    if (state.market.length === 0) {
-      html += `
-        <div class="empty-box">
-          <div>🌙</div>
-          Bugünkü tüm araçlar tükendi. Yeni ilanlar için günü bitir!
-          <div style="margin-top:14px">
-            <button class="btn btn-primary" onclick="window._app.nextDay()">Yeni Güne Geç</button>
-          </div>
-        </div>
-      `;
-      container.innerHTML = html;
-      return;
-    }
-
-    state.market.forEach(car => {
-      const trueVal = calcTrueValue(car);
-      const isDeal = car.askPrice <= trueVal * 0.96;
-      html += `
-        <div class="car-card ${car.locked ? 'locked' : ''}">
-          <div class="car-top">
-            <div>
-              <div class="car-name">${car.brand} ${car.model}</div>
-              <div class="car-sub">${car.year} • ${car.km.toLocaleString('tr-TR')} km</div>
-            </div>
-            <div>
-              <div class="car-price">${fmt(car.askPrice)}</div>
-              ${isDeal ? `<span class="badge green">Fırsat!</span>` : ''}
-            </div>
-          </div>
-          <div class="car-visual">${renderCarSVG(car)}</div>
-          <div class="car-bars">
-            <div class="bar-box">
-              <div class="bar-head"><span>Kondisyon</span><span>%${car.condition}</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${car.condition}%;background:${barColor(car.condition)}"></div></div>
-            </div>
-            <div class="bar-box">
-              <div class="bar-head"><span>Temizlik</span><span>%${car.clean}</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${car.clean}%;background:${barColor(car.clean)}"></div></div>
-            </div>
-          </div>
-          <div class="btn-row">
-            ${car.locked
-              ? `<button class="btn btn-ghost" disabled>Satıcı Vazgeçti</button>`
-              : `<button class="btn btn-primary" onclick="window._app.openBuyModal(${car.id})">🤝 Pazarlık Yap / Al</button>`}
-          </div>
-        </div>
-      `;
-    });
-
-    container.innerHTML = html;
-  }
-
-  function renderUpgrades(container) {
-    const capCost = state.garageCap * 220000;
-    const mktCost = (state.upgrades.marketing + 1) * 180000;
-    const hagCost = (state.upgrades.haggle + 1) * 160000;
-    const wrkCost = (state.upgrades.workshop + 1) * 150000;
-
-    container.innerHTML = `
-      <div class="section-head">
-        <div class="section-title">Galeri Geliştirmeleri</div>
-        <span class="badge blue">Yatırım</span>
-      </div>
-
-      <div class="upgrade-card">
-        <div class="upgrade-info">
-          <h4>🏢 Galeri Kapasitesi (${state.garageCap} Araç)</h4>
-          <p>Aynı anda sergileyebileceğin araç sayısını +2 artırır.</p>
-        </div>
-        <button class="btn btn-primary" style="flex:0 0 116px" ${state.garageCap >= 10 ? 'disabled' : ''} onclick="window._app.buyUpgrade('cap', ${capCost})">
-          ${state.garageCap >= 10 ? 'MAKS' : fmt(capCost)}
-        </button>
-      </div>
-
-      <div class="upgrade-card">
-        <div class="upgrade-info">
-          <h4>📢 Reklam & İlan (Lv.${state.upgrades.marketing}/5)</h4>
-          <p>Müşteriler araçlarına her seviye +%4 daha yüksek teklif verir.</p>
-        </div>
-        <button class="btn btn-primary" style="flex:0 0 116px" ${state.upgrades.marketing >= 5 ? 'disabled' : ''} onclick="window._app.buyUpgrade('marketing', ${mktCost})">
-          ${state.upgrades.marketing >= 5 ? 'MAKS' : fmt(mktCost)}
-        </button>
-      </div>
-
-      <div class="upgrade-card">
-        <div class="upgrade-info">
-          <h4>🤝 Pazarlık Ustası (Lv.${state.upgrades.haggle}/5)</h4>
-          <p>Oto pazarındaki satıcılar daha düşük tekliflerini kabul eder.</p>
-        </div>
-        <button class="btn btn-primary" style="flex:0 0 116px" ${state.upgrades.haggle >= 5 ? 'disabled' : ''} onclick="window._app.buyUpgrade('haggle', ${hagCost})">
-          ${state.upgrades.haggle >= 5 ? 'MAKS' : fmt(hagCost)}
-        </button>
-      </div>
-
-      <div class="upgrade-card">
-        <div class="upgrade-info">
-          <h4>🔧 Özel Servis İndirimi (Lv.${state.upgrades.workshop}/5)</h4>
-          <p>Yıkama, tamir ve boya masraflarını her seviye %12 azaltır.</p>
-        </div>
-        <button class="btn btn-primary" style="flex:0 0 116px" ${state.upgrades.workshop >= 5 ? 'disabled' : ''} onclick="window._app.buyUpgrade('workshop', ${wrkCost})">
-          ${state.upgrades.workshop >= 5 ? 'MAKS' : fmt(wrkCost)}
-        </button>
-      </div>
-    `;
-  }
-
-  function renderStats(container) {
-    const needXP = state.level * 120;
-    const xpPct = clamp(Math.round((state.xp / needXP) * 100), 0, 100);
-    container.innerHTML = `
-      <div class="section-head">
-        <div class="section-title">Galeri Profili</div>
-        <span class="badge blue">Seviye ${state.level}</span>
-      </div>
-
-      <div class="car-card">
-        <div class="bar-head"><span>Seviye İlerlemesi</span><span>${state.xp} / ${needXP} XP</span></div>
-        <div class="bar-track" style="height:10px;margin-bottom:14px">
-          <div class="bar-fill" style="width:${xpPct}%;background:linear-gradient(90deg,#3b82f6,#8b5cf6)"></div>
-        </div>
-        <div class="car-bars">
-          <div class="bar-box"><div class="stat-label">Alınan Araç</div><div class="stat-val">${state.stats.bought}</div></div>
-          <div class="bar-box"><div class="stat-label">Satılan Araç</div><div class="stat-val">${state.stats.sold}</div></div>
-          <div class="bar-box"><div class="stat-label">Toplam Kâr</div><div class="stat-val money-val">${fmt(state.stats.profit)}</div></div>
-          <div class="bar-box"><div class="stat-label">Test Sürüşü Geliri</div><div class="stat-val" style="color:#60a5fa">${fmt(state.stats.driveEarned)}</div></div>
-        </div>
-      </div>
-
-      <div class="car-card">
-        <div class="car-name" style="margin-bottom:6px">Kayıt Yönetimi</div>
-        <div class="car-sub" style="margin-bottom:12px">İlerlemen telefonuna otomatik kaydedilir. Baştan başlamak istersen sıfırlayabilirsin.</div>
-        <button class="btn btn-danger" style="width:100%" onclick="window._app.resetGame()">🗑️ Oyunu Sıfırla</button>
-      </div>
-    `;
   }
 
   // --- Modals ---
-  function openModal(html) {
+  const openModal = html => {
     document.getElementById('modalContent').innerHTML = html;
     document.getElementById('modalBackdrop').classList.add('open');
-  }
-  function closeModal() {
-    document.getElementById('modalBackdrop').classList.remove('open');
-  }
+  };
+  const closeModal = () => document.getElementById('modalBackdrop').classList.remove('open');
 
-  // Buy & Haggle Modal
-  function openBuyModal(carId) {
+  function openBuyModal(id) {
     sfxClick();
-    if (state.garage.length >= state.garageCap) {
-      sfxError();
-      showToast('⚠️ Galerin dolu! Önce araç sat veya kapasiteyi artır.');
-      return;
-    }
-    const car = state.market.find(c => c.id === carId);
+    if (state.garage.length >= state.garageCap) { sfxError(); showToast('⚠️ Galerin dolu!'); return; }
+    const car = state.market.find(c => c.id === id);
     if (!car || car.locked) return;
-
-    const minOffer = Math.round((car.askPrice * 0.65) / 1000) * 1000;
-    const maxOffer = car.askPrice;
-    const startOffer = Math.round((car.askPrice * 0.85) / 1000) * 1000;
-    const estVal = calcTrueValue(car);
-
+    previewCarId = id; syncPreviewCar();
+    const minO = Math.round((car.askPrice * 0.65) / 1000) * 1000;
+    const startO = Math.round((car.askPrice * 0.85) / 1000) * 1000;
     openModal(`
-      <div class="modal-head">
-        <div class="modal-title">${car.brand} ${car.model}</div>
-        <button class="close-btn" onclick="window._app.closeModal()">✕</button>
-      </div>
-      <div class="car-visual">${renderCarSVG(car)}</div>
-      <div class="car-bars">
-        <div class="bar-box"><div class="stat-label">İstenen Fiyat</div><div class="stat-val">${fmt(car.askPrice)}</div></div>
-        <div class="bar-box"><div class="stat-label">Tahmini Piyasa</div><div class="stat-val" style="color:#60a5fa">${fmt(estVal)}</div></div>
+      <div class="modal-head"><div class="modal-title">${car.brand} ${car.model}</div><button class="close-btn" onclick="window._g.close()">✕</button></div>
+      <div class="bars">
+        <div class="bar-box"><div class="stat-label">İstenen</div><div class="stat-val">${fmt(car.askPrice)}</div></div>
+        <div class="bar-box"><div class="stat-label">Tahmini Piyasa</div><div class="stat-val" style="color:#60a5fa">${fmt(calcTrueValue(car))}</div></div>
       </div>
       <div class="range-box">
-        <div class="bar-head">
-          <span>Teklifin</span>
-          <span id="buyOfferLabel" style="color:#10b981;font-weight:800;font-size:15px">${fmt(startOffer)}</span>
-        </div>
-        <input type="range" id="buyOfferRange" min="${minOffer}" max="${maxOffer}" step="1000" value="${startOffer}"
-          oninput="document.getElementById('buyOfferLabel').textContent = Number(this.value).toLocaleString('tr-TR') + ' ₺'">
-        <div class="bar-head" style="margin-top:4px">
-          <span>Satıcı Sabrı: ${'❤️'.repeat(car.patience)}${'🖤'.repeat(3 - car.patience)}</span>
-          <span id="haggleMsg" style="color:#f59e0b">Teklifini yap</span>
-        </div>
+        <div class="bar-head"><span>Teklifin</span><span id="boLbl" style="color:#10b981;font-weight:800;font-size:14px">${fmt(startO)}</span></div>
+        <input type="range" id="boRng" min="${minO}" max="${car.askPrice}" step="1000" value="${startO}"
+          oninput="document.getElementById('boLbl').textContent=Number(this.value).toLocaleString('tr-TR')+' ₺'">
+        <div class="bar-head" style="margin-top:4px"><span>Sabır: ${'❤️'.repeat(car.patience)}${'🖤'.repeat(3 - car.patience)}</span><span style="color:#f59e0b">Pazarlık yap</span></div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="window._app.submitBuyOffer(${car.id})">🤝 Teklif Ver</button>
-        <button class="btn btn-success" onclick="window._app.instantBuy(${car.id})">⚡ Direkt Al</button>
+        <button class="btn btn-primary" onclick="window._g.doOffer(${car.id})">🤝 Teklif Ver</button>
+        <button class="btn btn-success" onclick="window._g.buyNow(${car.id})">⚡ Direkt Al</button>
       </div>
     `);
   }
 
-  function completePurchase(car, price) {
-    if (state.money < price) {
-      sfxError();
-      showToast('❌ Yeterli bakiyen yok!');
-      return;
-    }
+  function finishBuy(car, price) {
+    if (state.money < price) { sfxError(); showToast('❌ Yetersiz bakiye!'); return; }
     state.money -= price;
-    car.boughtPrice = price;
-    car.invested = 0;
-    car.listed = false;
-    car.offers = [];
+    car.boughtPrice = price; car.invested = 0; car.listed = false; car.offers = [];
     state.garage.push(car);
     state.market = state.market.filter(c => c.id !== car.id);
     state.stats.bought++;
-    addXP(25);
-    sfxCash();
-    saveState();
-    closeModal();
-    render();
-    showToast(`✅ ${car.brand} ${car.model} galeriye eklendi!`);
+    addXP(25); sfxCash(); saveState(); closeModal(); render();
+    showToast(`✅ ${car.brand} ${car.model} alındı!`);
   }
 
-  function submitBuyOffer(carId) {
-    const car = state.market.find(c => c.id === carId);
-    if (!car || car.locked) return;
-    const offer = Number(document.getElementById('buyOfferRange').value);
-    if (state.money < offer) {
-      sfxError();
-      showToast('❌ Bu teklif için bakiyen yetmiyor!');
-      return;
-    }
-    const haggleDiscount = 1 - state.upgrades.haggle * 0.025;
-    const effectiveMin = car.minPrice * haggleDiscount;
-
-    if (offer >= effectiveMin) {
-      completePurchase(car, offer);
-    } else {
-      car.patience--;
-      sfxError();
-      if (car.patience <= 0) {
-        car.locked = true;
-        saveState();
-        closeModal();
-        render();
-        showToast('😠 Satıcı teklifini çok düşük buldu ve masadan kalktı!');
-      } else {
-        openBuyModal(car.id);
-        const msg = document.getElementById('haggleMsg');
-        if (msg) msg.textContent = 'Çok düşük, biraz daha çık!';
-      }
-    }
-  }
-
-  function instantBuy(carId) {
-    const car = state.market.find(c => c.id === carId);
-    if (car) completePurchase(car, car.askPrice);
-  }
-
-  // Service / Paint / Tuning Modal
-  function openService(carId) {
+  function openService(id) {
     sfxClick();
-    const car = state.garage.find(c => c.id === carId);
+    const car = state.garage.find(c => c.id === id);
     if (!car) return;
-
-    const disc = 1 - state.upgrades.workshop * 0.12;
-    const washCost = car.clean >= 100 ? 0 : Math.round(Math.max(2000, (100 - car.clean) * 180 * car.tier) * disc / 500) * 500;
-    const repairCost = car.condition >= 100 ? 0 : Math.round(Math.max(5000, (100 - car.condition) * 1400 * car.tier) * disc / 1000) * 1000;
-    const paintCost = Math.round(15000 * car.tier * disc / 1000) * 1000;
-    const packCost = Math.round(car.baseValue * 0.08 * disc / 1000) * 1000;
-
+    previewCarId = id; syncPreviewCar();
+    const d = 1 - state.upgrades.workshop * 0.12;
+    const wC = car.clean >= 100 ? 0 : Math.round(Math.max(2000, (100 - car.clean) * 180 * car.tier) * d / 500) * 500;
+    const rC = car.condition >= 100 ? 0 : Math.round(Math.max(5000, (100 - car.condition) * 1400 * car.tier) * d / 1000) * 1000;
+    const pC = Math.round(15000 * car.tier * d / 1000) * 1000;
+    const spC = Math.round(car.baseValue * 0.08 * d / 1000) * 1000;
     openModal(`
-      <div class="modal-head">
-        <div class="modal-title">🔧 Bakım & Modifiye</div>
-        <button class="close-btn" onclick="window._app.closeModal()">✕</button>
+      <div class="modal-head"><div class="modal-title">🔧 3D Bakım & Modifiye</div><button class="close-btn" onclick="window._g.close()">✕</button></div>
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn btn-primary" ${wC === 0 ? 'disabled' : ''} onclick="window._g.doSvc(${car.id},'wash',${wC})">🫧 Yıka (${wC === 0 ? 'Temiz' : fmt(wC)})</button>
+        <button class="btn btn-warning" ${rC === 0 ? 'disabled' : ''} onclick="window._g.doSvc(${car.id},'repair',${rC})">🛠️ Tamir (${rC === 0 ? 'Tam' : fmt(rC)})</button>
       </div>
-      <div class="car-visual">${renderCarSVG(car)}</div>
-      <div class="btn-row" style="margin-bottom:10px">
-        <button class="btn btn-primary" ${washCost === 0 ? 'disabled' : ''} onclick="window._app.doService(${car.id}, 'wash', ${washCost})">
-          🫧 Yıka (${washCost === 0 ? 'Temiz' : fmt(washCost)})
-        </button>
-        <button class="btn btn-warning" ${repairCost === 0 ? 'disabled' : ''} onclick="window._app.doService(${car.id}, 'repair', ${repairCost})">
-          🛠️ Tamir (${repairCost === 0 ? 'Sağlam' : fmt(repairCost)})
-        </button>
-      </div>
-      <div style="margin-bottom:10px">
-        <button class="btn btn-purple" style="width:100%" ${car.sportPack ? 'disabled' : ''} onclick="window._app.doService(${car.id}, 'pack', ${packCost})">
-          🔥 ${car.sportPack ? 'Spor Paket Yüklü (+%15 Değer)' : `Spor Paket & Jant Tak (${fmt(packCost)})`}
-        </button>
-      </div>
-      <div class="stat-label" style="margin-top:8px">Boya Değiştir (${fmt(paintCost)})</div>
+      <button class="btn btn-purple" style="width:100%;margin-bottom:10px" ${car.sportPack ? 'disabled' : ''} onclick="window._g.doSvc(${car.id},'pack',${spC})">
+        🔥 ${car.sportPack ? 'Spor Paket & Kanat Yüklü' : `Spor Paket, Kanat & Altın Jant (${fmt(spC)})`}
+      </button>
+      <div class="stat-label">Canlı 3D Boya (${fmt(pC)})</div>
       <div class="color-grid">
-        ${COLORS.map(c => `
-          <div class="color-swatch ${car.color === c.hex ? 'selected' : ''}"
-               style="background:${c.hex}"
-               onclick="window._app.paintCar(${car.id}, '${c.hex}', ${paintCost})"></div>
-        `).join('')}
+        ${COLORS.map(c => `<div class="swatch ${car.color === c.hex ? 'selected' : ''}" style="background:${c.hex}" onclick="window._g.paint(${car.id},'${c.hex}',${pC})"></div>`).join('')}
       </div>
     `);
   }
 
-  function doService(carId, type, cost) {
-    const car = state.garage.find(c => c.id === carId);
-    if (!car) return;
-    if (state.money < cost) { sfxError(); showToast('❌ Yetersiz bakiye!'); return; }
-    state.money -= cost;
-    car.invested = (car.invested || 0) + cost;
-    if (type === 'wash') { car.clean = 100; showToast('✨ Araç pırıl pırıl oldu!'); }
-    if (type === 'repair') { car.condition = 100; showToast('🔧 Hasarlar tamamen giderildi!'); }
-    if (type === 'pack') { car.sportPack = true; showToast('🔥 Spor paket takıldı! Değer +%15 arttı.'); }
-    sfxCash();
-    saveState();
-    render();
-    openService(carId);
-  }
-
-  function paintCar(carId, hex, cost) {
-    const car = state.garage.find(c => c.id === carId);
-    if (!car || car.color === hex) return;
-    if (state.money < cost) { sfxError(); showToast('❌ Boya için yetersiz bakiye!'); return; }
-    state.money -= cost;
-    car.invested = (car.invested || 0) + cost;
-    car.color = hex;
-    sfxCash();
-    saveState();
-    render();
-    openService(carId);
-    showToast('🎨 Yeni boya harika durdu!');
-  }
-
-  // Sell Listing Modal
-  function openSellModal(carId) {
+  function openSell(id) {
     sfxClick();
-    const car = state.garage.find(c => c.id === carId);
+    const car = state.garage.find(c => c.id === id);
     if (!car) return;
-    const trueVal = calcTrueValue(car);
-    const minP = Math.round((trueVal * 0.8) / 1000) * 1000;
-    const maxP = Math.round((trueVal * 1.45) / 1000) * 1000;
-    const defP = Math.round((trueVal * 1.15) / 1000) * 1000;
-
+    const tv = calcTrueValue(car);
+    const minP = Math.round((tv * 0.8) / 1000) * 1000;
+    const maxP = Math.round((tv * 1.45) / 1000) * 1000;
+    const defP = Math.round((tv * 1.15) / 1000) * 1000;
     openModal(`
-      <div class="modal-head">
-        <div class="modal-title">🏷️ Satışa Çıkar</div>
-        <button class="close-btn" onclick="window._app.closeModal()">✕</button>
-      </div>
-      <div class="car-bars">
-        <div class="bar-box"><div class="stat-label">Maliyetin</div><div class="stat-val">${fmt((car.boughtPrice || 0) + (car.invested || 0))}</div></div>
-        <div class="bar-box"><div class="stat-label">Piyasa Değeri</div><div class="stat-val" style="color:#60a5fa">${fmt(trueVal)}</div></div>
+      <div class="modal-head"><div class="modal-title">🏷️ Satışa Çıkar</div><button class="close-btn" onclick="window._g.close()">✕</button></div>
+      <div class="bars">
+        <div class="bar-box"><div class="stat-label">Maliyet</div><div class="stat-val">${fmt((car.boughtPrice || 0) + (car.invested || 0))}</div></div>
+        <div class="bar-box"><div class="stat-label">Piyasa</div><div class="stat-val" style="color:#60a5fa">${fmt(tv)}</div></div>
       </div>
       <div class="range-box">
-        <div class="bar-head">
-          <span>İlan Fiyatı</span>
-          <span id="sellPriceLabel" style="color:#10b981;font-weight:800;font-size:15px">${fmt(defP)}</span>
-        </div>
-        <input type="range" id="sellPriceRange" min="${minP}" max="${maxP}" step="1000" value="${defP}"
-          oninput="window._app.updateSellHint(${trueVal}, this.value)">
-        <div id="sellHint" style="font-size:12px;color:#10b981;margin-top:4px">Normal satış hızı</div>
+        <div class="bar-head"><span>İlan Fiyatı</span><span id="spLbl" style="color:#10b981;font-weight:800;font-size:14px">${fmt(defP)}</span></div>
+        <input type="range" id="spRng" min="${minP}" max="${maxP}" step="1000" value="${defP}"
+          oninput="document.getElementById('spLbl').textContent=Number(this.value).toLocaleString('tr-TR')+' ₺'">
       </div>
-      <button class="btn btn-success" style="width:100%" onclick="window._app.confirmListCar(${car.id})">✅ İlanı Yayınla</button>
+      <button class="btn btn-success" style="width:100%" onclick="window._g.confirmSell(${car.id})">✅ İlanı Yayınla</button>
     `);
   }
 
-  function updateSellHint(trueVal, val) {
-    val = Number(val);
-    document.getElementById('sellPriceLabel').textContent = fmt(val);
-    const ratio = val / trueVal;
-    const hint = document.getElementById('sellHint');
-    if (ratio <= 1.05) { hint.textContent = '⚡ Çok hızlı satılır'; hint.style.color = '#10b981'; }
-    else if (ratio <= 1.22) { hint.textContent = '👍 Dengeli kâr ve satış hızı'; hint.style.color = '#60a5fa'; }
-    else { hint.textContent = '🐢 Yüksek fiyat, müşteri az gelir'; hint.style.color = '#f59e0b'; }
-  }
-
-  function confirmListCar(carId) {
-    const car = state.garage.find(c => c.id === carId);
-    if (!car) return;
-    car.listPrice = Number(document.getElementById('sellPriceRange').value);
-    car.listed = true;
-    generateOffersForCar(car);
+  function openOffers(id) {
     sfxClick();
-    saveState();
-    closeModal();
-    render();
-    showToast('📢 Araç satışa çıktı! Müşteri tekliflerini kontrol et.');
-  }
-
-  // Customer Offers Modal
-  function openOffers(carId) {
-    sfxClick();
-    const car = state.garage.find(c => c.id === carId);
+    const car = state.garage.find(c => c.id === id);
     if (!car) return;
-    const costTotal = (car.boughtPrice || 0) + (car.invested || 0);
-
-    let offersHtml = '';
-    if (!car.offers || car.offers.length === 0) {
-      offersHtml = `<div class="empty-box" style="padding:20px">Henüz teklif yok. Yeni güne geçerek müşteri bekleyebilir veya fiyatı düşürebilirsin.</div>`;
-    } else {
-      offersHtml = car.offers.map(o => {
-        const profit = o.price - costTotal;
-        return `
-          <div class="car-card" style="background:var(--card-2);margin-bottom:8px">
-            <div class="car-top" style="margin-bottom:8px">
-              <div>
-                <div class="car-name">👤 ${o.buyer}</div>
-                <div class="car-sub">Kâr/Zarar: <b style="color:${profit >= 0 ? '#10b981' : '#ef4444'}">${profit >= 0 ? '+' : ''}${fmt(profit)}</b></div>
-              </div>
+    const cost = (car.boughtPrice || 0) + (car.invested || 0);
+    const listHtml = (!car.offers || !car.offers.length)
+      ? `<div class="empty-box">Henüz teklif yok. Yeni güne geçebilirsin.</div>`
+      : car.offers.map(o => {
+          const prof = o.price - cost;
+          return `<div class="card" style="background:var(--card2)">
+            <div class="card-top">
+              <div><div class="car-name">👤 ${o.buyer}</div>
+                <div class="car-sub">Kâr: <b style="color:${prof >= 0 ? '#10b981' : '#ef4444'}">${prof >= 0 ? '+' : ''}${fmt(prof)}</b></div></div>
               <div class="car-price">${fmt(o.price)}</div>
             </div>
             <div class="btn-row">
-              <button class="btn btn-success" onclick="window._app.acceptOffer(${car.id}, ${o.id})">✅ Sat</button>
-              ${!o.countered
-                ? `<button class="btn btn-warning" onclick="window._app.counterOffer(${car.id}, ${o.id})">📈 +%8 İste</button>`
-                : ''}
-              <button class="btn btn-ghost" onclick="window._app.rejectOffer(${car.id}, ${o.id})">✕</button>
+              <button class="btn btn-success" onclick="window._g.accOffer(${car.id},${o.id})">✅ Sat</button>
+              ${!o.countered ? `<button class="btn btn-warning" onclick="window._g.cntOffer(${car.id},${o.id})">📈 +%8</button>` : ''}
+              <button class="btn btn-ghost" onclick="window._g.rejOffer(${car.id},${o.id})">✕</button>
             </div>
-          </div>
-        `;
-      }).join('');
-    }
-
+          </div>`;
+        }).join('');
     openModal(`
-      <div class="modal-head">
-        <div class="modal-title">💬 Müşteri Teklifleri</div>
-        <button class="close-btn" onclick="window._app.closeModal()">✕</button>
-      </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
-        ${car.brand} ${car.model} • İlan: ${fmt(car.listPrice)}
-      </div>
-      ${offersHtml}
-      <div class="btn-row" style="margin-top:10px">
-        <button class="btn btn-ghost" onclick="window._app.openSellModal(${car.id})">✏️ Fiyatı Güncelle</button>
-      </div>
+      <div class="modal-head"><div class="modal-title">💬 Teklifler</div><button class="close-btn" onclick="window._g.close()">✕</button></div>
+      ${listHtml}
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="window._g.sell(${car.id})">✏️ Fiyatı Güncelle</button>
     `);
   }
 
-  function acceptOffer(carId, offerId) {
-    const car = state.garage.find(c => c.id === carId);
-    if (!car) return;
-    const offer = car.offers.find(o => o.id === offerId);
-    if (!offer) return;
-
-    const profit = offer.price - ((car.boughtPrice || 0) + (car.invested || 0));
-    state.money += offer.price;
-    state.stats.sold++;
-    state.stats.profit += profit;
-    state.garage = state.garage.filter(c => c.id !== carId);
-    addXP(45);
-    sfxCash();
-    saveState();
-    closeModal();
-    render();
-    showToast(`💰 Satıldı! Net kâr: ${profit >= 0 ? '+' : ''}${fmt(profit)}`);
-  }
-
-  function counterOffer(carId, offerId) {
-    const car = state.garage.find(c => c.id === carId);
-    if (!car) return;
-    const offer = car.offers.find(o => o.id === offerId);
-    if (!offer || offer.countered) return;
-
-    const asked = Math.round((offer.price * 1.08) / 1000) * 1000;
-    offer.countered = true;
-    if (asked <= offer.maxPrice) {
-      offer.price = asked;
-      sfxCash();
-      showToast(`🤝 ${offer.buyer} yeni fiyatı kabul etti!`);
-    } else {
-      car.offers = car.offers.filter(o => o.id !== offerId);
-      sfxError();
-      showToast(`😕 ${offer.buyer} fazla buldu ve vazgeçti.`);
-    }
-    saveState();
-    renderHeader();
-    openOffers(carId);
-  }
-
-  function rejectOffer(carId, offerId) {
-    const car = state.garage.find(c => c.id === carId);
-    if (!car) return;
-    car.offers = car.offers.filter(o => o.id !== offerId);
-    sfxClick();
-    saveState();
-    renderHeader();
-    openOffers(carId);
-  }
-
-  // Upgrades
-  function buyUpgrade(type, cost) {
-    if (state.money < cost) { sfxError(); showToast('❌ Yetersiz bakiye!'); return; }
-    state.money -= cost;
-    if (type === 'cap') state.garageCap += 2;
-    else state.upgrades[type]++;
-    addXP(30);
-    sfxCash();
-    saveState();
-    render();
-    showToast('⚡ Yükseltme tamamlandı!');
-  }
-
-  function resetGame() {
-    if (!confirm('Tüm ilerlemen silinecek. Emin misin?')) return;
-    localStorage.removeItem(SAVE_KEY);
-    state = DEFAULT_STATE();
-    generateMarket();
-    saveState();
-    activeTab = 'garage';
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'garage'));
-    render();
-    showToast('🔄 Oyun sıfırlandı!');
-  }
-
-  // --- TEST DRIVE 2D MINI-GAME ---
-  let driveRAF = null;
-  let driveCar = null;
-  let driveState = null;
-  const keys = { left: false, right: false, nitro: false };
-
-  function startDrive(carId) {
-    const car = state.garage.find(c => c.id === carId);
-    if (!car) return;
-    sfxClick();
-    driveCar = car;
-    const overlay = document.getElementById('driveOverlay');
-    const canvas = document.getElementById('driveCanvas');
-    overlay.classList.add('open');
-    document.getElementById('hudCarName').textContent = `${car.brand} ${car.model}`;
-
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(300, Math.floor(rect.width));
-    canvas.height = Math.max(360, Math.floor(rect.height));
-
-    const roadW = Math.min(canvas.width * 0.82, 340);
-    const roadX = (canvas.width - roadW) / 2;
-
-    driveState = {
-      roadX,
-      roadW,
-      laneW: roadW / 3,
-      px: canvas.width / 2,
-      py: canvas.height - 92,
-      pw: 38,
-      ph: 68,
-      speed: 240 + (car.speed - 140) * 1.1,
-      roadOffset: 0,
-      enemies: [],
-      coins: [],
-      spawnT: 0,
-      coinT: 0,
-      earned: 0,
-      lastTime: performance.now(),
-      over: false
-    };
-
-    if (driveRAF) cancelAnimationFrame(driveRAF);
-    driveRAF = requestAnimationFrame(driveLoop);
-  }
-
-  function exitDrive(crashed = false) {
-    if (driveRAF) { cancelAnimationFrame(driveRAF); driveRAF = null; }
-    keys.left = keys.right = keys.nitro = false;
-    document.getElementById('driveOverlay').classList.remove('open');
-
-    if (driveState && driveCar) {
-      if (driveState.earned > 0) {
-        state.money += driveState.earned;
-        state.stats.driveEarned += driveState.earned;
-        addXP(15);
-      }
-      if (crashed) {
-        driveCar.condition = Math.max(20, driveCar.condition - 8);
-        showToast(`💥 Kaza! -%8 kondisyon, Kazanılan: +${fmt(driveState.earned)}`);
-      } else if (driveState.earned > 0) {
-        showToast(`🏁 Test sürüşü bitti! +${fmt(driveState.earned)} kazandın.`);
-      }
-      saveState();
-      render();
-    }
-    driveCar = null;
-    driveState = null;
-  }
-
-  function driveLoop(now) {
-    if (!driveState || driveState.over) return;
-    const dt = Math.min(0.05, (now - driveState.lastTime) / 1000);
-    driveState.lastTime = now;
-
-    const canvas = document.getElementById('driveCanvas');
-    const ctx = canvas.getContext('2d');
-    const s = driveState;
-
-    const curSpeed = s.speed * (keys.nitro ? 1.55 : 1.0);
-    const steerSpeed = 290;
-
-    if (keys.left) s.px -= steerSpeed * dt;
-    if (keys.right) s.px += steerSpeed * dt;
-    s.px = clamp(s.px, s.roadX + s.pw / 2 + 6, s.roadX + s.roadW - s.pw / 2 - 6);
-
-    s.roadOffset = (s.roadOffset + curSpeed * dt) % 48;
-
-    // Spawn traffic
-    s.spawnT -= dt;
-    if (s.spawnT <= 0) {
-      s.spawnT = keys.nitro ? 0.65 : 0.95;
-      const lane = rand(0, 2);
-      s.enemies.push({
-        x: s.roadX + lane * s.laneW + s.laneW / 2,
-        y: -70,
-        w: 36,
-        h: 64,
-        speed: curSpeed * 0.55,
-        color: ['#64748b', '#ef4444', '#f59e0b', '#e2e8f0'][rand(0, 3)]
-      });
-    }
-
-    // Spawn coins
-    s.coinT -= dt;
-    if (s.coinT <= 0) {
-      s.coinT = 0.75;
-      const lane = rand(0, 2);
-      s.coins.push({
-        x: s.roadX + lane * s.laneW + s.laneW / 2,
-        y: -25,
-        r: 13
-      });
-    }
-
-    // Update & Draw
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Asphalt
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(s.roadX, 0, s.roadW, canvas.height);
-
-    // Road borders
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(s.roadX - 4, 0, 4, canvas.height);
-    ctx.fillRect(s.roadX + s.roadW, 0, 4, canvas.height);
-
-    // Lane dividers
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([22, 26]);
-    ctx.lineDashOffset = -s.roadOffset;
-    for (let i = 1; i <= 2; i++) {
-      const lx = s.roadX + s.laneW * i;
-      ctx.beginPath();
-      ctx.moveTo(lx, 0);
-      ctx.lineTo(lx, canvas.height);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-
-    // Coins
-    for (let i = s.coins.length - 1; i >= 0; i--) {
-      const c = s.coins[i];
-      c.y += curSpeed * 0.85 * dt;
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#854d0e';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('₺', c.x, c.y + 1);
-
-      if (Math.abs(c.x - s.px) < (s.pw / 2 + c.r) && Math.abs(c.y - s.py) < (s.ph / 2 + c.r)) {
-        s.earned += 2500 * driveCar.tier;
-        playTone(980, 0.06, 'sine', 0.08);
-        s.coins.splice(i, 1);
-      } else if (c.y > canvas.height + 30) {
-        s.coins.splice(i, 1);
-      }
-    }
-
-    // Enemies
-    for (let i = s.enemies.length - 1; i >= 0; i--) {
-      const e = s.enemies[i];
-      e.y += e.speed * dt;
-      drawTopCar(ctx, e.x, e.y, e.w, e.h, e.color, false);
-
-      if (Math.abs(e.x - s.px) < (s.pw + e.w) * 0.42 && Math.abs(e.y - s.py) < (s.ph + e.h) * 0.44) {
-        s.over = true;
-        sfxError();
-        exitDrive(true);
-        return;
-      }
-      if (e.y > canvas.height + 80) s.enemies.splice(i, 1);
-    }
-
-    // Player car
-    drawTopCar(ctx, s.px, s.py, s.pw, s.ph, driveCar.color, keys.nitro);
-
-    // HUD
-    const kmh = Math.round((curSpeed / 2.2));
-    document.getElementById('hudSpeed').textContent = `${kmh} km/s`;
-    document.getElementById('hudScore').textContent = `+${fmt(s.earned)}`;
-
-    driveRAF = requestAnimationFrame(driveLoop);
-  }
-
-  function drawTopCar(ctx, x, y, w, h, color, nitro) {
-    ctx.save();
-    ctx.translate(x, y);
-    if (nitro) {
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath();
-      ctx.moveTo(-8, h / 2);
-      ctx.lineTo(0, h / 2 + 18 + Math.random() * 8);
-      ctx.lineTo(8, h / 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(-w / 2, -h / 2, w, h, 9);
-    ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-w / 2 + 5, -h / 2 + 13, w - 10, 14);
-    ctx.fillRect(-w / 2 + 6, h / 2 - 18, w - 12, 9);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(-w / 2 + 4, -h / 2 + 1, 7, 4);
-    ctx.fillRect(w / 2 - 11, -h / 2 + 1, 7, 4);
-    ctx.restore();
-  }
-
-  // --- Event Bindings ---
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+  // --- Controls & Events ---
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.addEventListener('click', () => {
       sfxClick();
-      activeTab = btn.dataset.tab;
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+      activeTab = b.dataset.tab;
+      document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
       render();
     });
   });
-
   document.getElementById('btnNextDay').addEventListener('click', nextDay);
   document.getElementById('btnSound').addEventListener('click', () => {
-    state.sound = !state.sound;
-    saveState();
-    renderHeader();
-    if (state.sound) sfxClick();
+    state.sound = !state.sound; saveState(); renderHeader(); if (state.sound) sfxClick();
   });
-
   document.getElementById('modalBackdrop').addEventListener('click', e => {
     if (e.target.id === 'modalBackdrop') closeModal();
   });
+  document.getElementById('btnExitDrive').addEventListener('click', () => exitDrive3D(false));
 
-  document.getElementById('btnExitDrive').addEventListener('click', () => exitDrive(false));
-
-  function bindHold(id, key) {
+  function bindHold(id, k) {
     const el = document.getElementById(id);
-    const down = e => { e.preventDefault(); keys[key] = true; };
-    const up = e => { e.preventDefault(); keys[key] = false; };
+    const down = e => { e.preventDefault(); keys[k] = true; };
+    const up = e => { e.preventDefault(); keys[k] = false; };
     el.addEventListener('touchstart', down, { passive: false });
     el.addEventListener('touchend', up, { passive: false });
     el.addEventListener('touchcancel', up, { passive: false });
     el.addEventListener('mousedown', down);
-    window.addEventListener('mouseup', () => { keys[key] = false; });
+    window.addEventListener('mouseup', () => { keys[k] = false; });
   }
   bindHold('btnLeft', 'left');
   bindHold('btnRight', 'right');
@@ -1719,38 +1536,101 @@
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') keys.nitro = false;
   });
 
-  // Expose safe API for inline handlers
-  window._app = {
-    switchTab: tab => {
-      activeTab = tab;
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  // Public safe bridge
+  window._g = {
+    tab: t => {
+      activeTab = t;
+      document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
       render();
     },
-    nextDay,
-    closeModal,
-    openBuyModal,
-    submitBuyOffer,
-    instantBuy,
-    openService,
-    doService,
-    paintCar,
-    openSellModal,
-    updateSellHint,
-    confirmListCar,
-    openOffers,
-    acceptOffer,
-    counterOffer,
-    rejectOffer,
-    buyUpgrade,
-    startDrive,
-    resetGame
+    preview: id => { sfxClick(); previewCarId = id; autoSpin = true; render(); },
+    nextDay, close: closeModal,
+    buyModal: openBuyModal,
+    buyNow: id => { const c = state.market.find(x => x.id === id); if (c) finishBuy(c, c.askPrice); },
+    doOffer: id => {
+      const c = state.market.find(x => x.id === id);
+      if (!c || c.locked) return;
+      const offer = Number(document.getElementById('boRng').value);
+      if (state.money < offer) { sfxError(); showToast('❌ Yetersiz bakiye!'); return; }
+      const minEff = c.minPrice * (1 - state.upgrades.haggle * 0.025);
+      if (offer >= minEff) finishBuy(c, offer);
+      else {
+        c.patience--; sfxError();
+        if (c.patience <= 0) { c.locked = true; saveState(); closeModal(); render(); showToast('😠 Satıcı masadan kalktı!'); }
+        else { openBuyModal(id); showToast('⚠️ Teklif düşük, biraz daha çık!'); }
+      }
+    },
+    service: openService,
+    doSvc: (id, type, cost) => {
+      const c = state.garage.find(x => x.id === id);
+      if (!c) return;
+      if (state.money < cost) { sfxError(); showToast('❌ Yetersiz bakiye!'); return; }
+      state.money -= cost; c.invested = (c.invested || 0) + cost;
+      if (type === 'wash') c.clean = 100;
+      if (type === 'repair') c.condition = 100;
+      if (type === 'pack') c.sportPack = true;
+      sfxCash(); saveState(); render(); openService(id);
+    },
+    paint: (id, hex, cost) => {
+      const c = state.garage.find(x => x.id === id);
+      if (!c || c.color === hex) return;
+      if (state.money < cost) { sfxError(); showToast('❌ Yetersiz bakiye!'); return; }
+      state.money -= cost; c.invested = (c.invested || 0) + cost; c.color = hex;
+      sfxCash(); saveState(); render(); openService(id);
+    },
+    sell: openSell,
+    confirmSell: id => {
+      const c = state.garage.find(x => x.id === id);
+      if (!c) return;
+      c.listPrice = Number(document.getElementById('spRng').value);
+      c.listed = true; generateOffers(c);
+      sfxClick(); saveState(); closeModal(); render();
+      showToast('📢 Araç satışa çıktı!');
+    },
+    offers: openOffers,
+    accOffer: (cid, oid) => {
+      const c = state.garage.find(x => x.id === cid);
+      const o = c && c.offers.find(x => x.id === oid);
+      if (!o) return;
+      const prof = o.price - ((c.boughtPrice || 0) + (c.invested || 0));
+      state.money += o.price; state.stats.sold++; state.stats.profit += prof;
+      state.garage = state.garage.filter(x => x.id !== cid);
+      addXP(45); sfxCash(); saveState(); closeModal(); render();
+      showToast(`💰 Satıldı! Net kâr: ${prof >= 0 ? '+' : ''}${fmt(prof)}`);
+    },
+    cntOffer: (cid, oid) => {
+      const c = state.garage.find(x => x.id === cid);
+      const o = c && c.offers.find(x => x.id === oid);
+      if (!o || o.countered) return;
+      const ask = Math.round((o.price * 1.08) / 1000) * 1000;
+      o.countered = true;
+      if (ask <= o.maxPrice) { o.price = ask; sfxCash(); showToast(`🤝 ${o.buyer} kabul etti!`); }
+      else { c.offers = c.offers.filter(x => x.id !== oid); sfxError(); showToast(`😕 ${o.buyer} vazgeçti.`); }
+      saveState(); renderHeader(); openOffers(cid);
+    },
+    rejOffer: (cid, oid) => {
+      const c = state.garage.find(x => x.id === cid);
+      if (!c) return;
+      c.offers = c.offers.filter(x => x.id !== oid);
+      sfxClick(); saveState(); renderHeader(); openOffers(cid);
+    },
+    upgrade: (t, cost) => {
+      if (state.money < cost) { sfxError(); showToast('❌ Yetersiz bakiye!'); return; }
+      state.money -= cost;
+      if (t === 'cap') state.garageCap += 2; else state.upgrades[t]++;
+      addXP(30); sfxCash(); saveState(); render();
+      showToast('⚡ Yükseltme tamam!');
+    },
+    drive: startDrive3D,
+    reset: () => {
+      if (!confirm('Tüm ilerleme silinsin mi?')) return;
+      localStorage.removeItem(SAVE_KEY);
+      state = DEFAULT_STATE(); generateMarket(); saveState();
+      activeTab = 'garage'; render(); showToast('🔄 Sıfırlandı!');
+    }
   };
 
-  // Init
-  if (!state.market || state.market.length === 0) {
-    generateMarket();
-    saveState();
-  }
+  if (!state.market || !state.market.length) { generateMarket(); saveState(); }
   render();
 })();
 </script>
