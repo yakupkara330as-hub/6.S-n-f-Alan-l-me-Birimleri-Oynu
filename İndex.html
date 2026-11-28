@@ -76,7 +76,45 @@
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
     }
 
-    /* Ayarlar Modalı (Screenshot 2) */
+    /* Alt Banner Reklam Alanı (320x50) */
+    #bannerAd {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: #1b244a;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+    }
+    .banner-inner {
+      width: 320px;
+      height: 46px;
+      background: linear-gradient(90deg, #273469 0%, #314282 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      color: #dce6ff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ad-badge {
+      background: #f4b829;
+      color: #1b244a;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 3px;
+      margin-right: 8px;
+    }
+
+    /* Ayarlar Modalı */
     #settingsOverlay {
       position: fixed;
       inset: 0;
@@ -213,7 +251,6 @@
       transform: translateX(-50%);
       transition: left 0.15s ease;
     }
-
     .menu-buttons {
       display: flex;
       flex-direction: column;
@@ -253,7 +290,7 @@
       flex-shrink: 0;
     }
 
-    /* Oyun Sonu Ekranı (Screenshot 3) */
+    /* Oyun Sonu Ekranı */
     #gameOverOverlay {
       position: fixed;
       inset: 0;
@@ -281,33 +318,53 @@
       filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
     }
     .go-title {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 900;
       background: linear-gradient(180deg, #ffe24a 0%, #f59e0b 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
-      margin-bottom: 42px;
-      letter-spacing: 0.5px;
+      margin-bottom: 32px;
     }
     .go-score-label {
       font-size: 20px;
       font-weight: 700;
       color: #c4a6ff;
-      margin-bottom: 10px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      margin-bottom: 8px;
     }
     .go-score-val {
-      font-size: 64px;
+      font-size: 62px;
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
-      margin-bottom: 54px;
+      margin-bottom: 36px;
       line-height: 1;
     }
+    #reviveBtn {
+      width: 250px;
+      height: 58px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #42d923 0%, #24b314 100%);
+      box-shadow: 0 5px 0 #167a0b, 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
+    }
+    #reviveBtn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #167a0b;
+    }
     #playAgainBtn {
-      width: 240px;
-      height: 66px;
+      width: 250px;
+      height: 64px;
       border: none;
       border-radius: 14px;
       background: linear-gradient(180deg, #f7b818 0%, #df940b 100%);
@@ -316,26 +373,89 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.1s ease;
     }
     #playAgainBtn:active {
       transform: translateY(3px);
-      box-shadow: 0 3px 0 #a86b04, 0 5px 10px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 3px 0 #a86b04;
     }
     #playAgainBtn svg {
       width: 34px;
       height: 34px;
       fill: #ffffff;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+    }
+
+    /* Tam Ekran Reklam Penceresi (Ödüllü / Geçiş) */
+    #adOverlay {
+      position: fixed;
+      inset: 0;
+      background: #0d1226;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      color: #fff;
+      padding: 24px;
+      text-align: center;
+    }
+    #adOverlay.open {
+      display: flex;
+    }
+    .ad-top-bar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ad-timer-pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    #adCloseBtn {
+      background: #f4b829;
+      color: #1b244a;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+    }
+    .ad-box {
+      width: 100%;
+      max-width: 320px;
+      background: linear-gradient(135deg, #2b3b75 0%, #482199 100%);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 36px 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .ad-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 24px;
+      color: #ffe24a;
+    }
+    .ad-box p {
+      margin: 0;
+      font-size: 14px;
+      color: #dce6ff;
+      line-height: 1.5;
     }
 
     /* Bildirim (Toast) */
     #toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 70px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 55, 0.9);
+      background: rgba(15, 23, 55, 0.92);
       color: #fff;
       padding: 10px 18px;
       border-radius: 20px;
@@ -375,6 +495,14 @@
 
   <!-- Oyun Alanı -->
   <canvas id="gameCanvas"></canvas>
+
+  <!-- Alt Banner Reklam -->
+  <div id="bannerAd">
+    <div class="banner-inner">
+      <div><span class="ad-badge">AD</span>Block Blast Banner Alanı</div>
+      <span style="opacity:0.65;font-size:11px;">320×50</span>
+    </div>
+  </div>
 
   <!-- Ayarlar Penceresi -->
   <div id="settingsOverlay">
@@ -452,22 +580,81 @@
     <div class="go-title">Can you Top that?</div>
     <div class="go-score-label">Score</div>
     <div class="go-score-val" id="finalScoreText">0</div>
+    <button id="reviveBtn">
+      <span>▶ Reklam İzle & Devam Et</span>
+    </button>
     <button id="playAgainBtn" aria-label="Play Again">
       <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
     </button>
+  </div>
+
+  <!-- Tam Ekran Reklam Modalı -->
+  <div id="adOverlay">
+    <div class="ad-top-bar">
+      <div class="ad-timer-pill" id="adTimerText">Reklam: 5 sn</div>
+      <button id="adCloseBtn">Kapat ✕</button>
+    </div>
+    <div class="ad-box">
+      <h2 id="adTitle">Sponsorlu Reklam</h2>
+      <p id="adDesc">AdMob / AdSense gerçek reklam kodunu AdManager içine eklediğinde burada canlı reklam gösterilir.</p>
+    </div>
   </div>
 
   <div id="toast"></div>
 
   <script>
     // =========================================================================
+    // REKLAM YÖNETİCİSİ (AdMob / AdSense entegrasyonuna hazır yapı)
+    // =========================================================================
+    const AdManager = {
+      gamesPlayed: 0,
+      showAd(type, durationSec, onComplete) {
+        const overlay = document.getElementById("adOverlay");
+        const timerText = document.getElementById("adTimerText");
+        const closeBtn = document.getElementById("adCloseBtn");
+        const adTitle = document.getElementById("adTitle");
+        const adDesc = document.getElementById("adDesc");
+
+        adTitle.textContent =
+          type === "rewarded" ? "Ödüllü Reklam" : "Sponsorlu Reklam";
+        adDesc.textContent =
+          type === "rewarded"
+            ? "Ödülünü almak ve oyuna devam etmek için sürenin dolmasını bekle."
+            : "Yeni oyuna geçmeden önce kısa bir reklam arası.";
+
+        closeBtn.style.display = "none";
+        overlay.classList.add("open");
+
+        let remaining = durationSec;
+        timerText.textContent = `Reklam: ${remaining} sn`;
+
+        const interval = setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            timerText.textContent = `Reklam: ${remaining} sn`;
+          } else {
+            clearInterval(interval);
+            timerText.textContent =
+              type === "rewarded" ? "Ödül Kazanıldı!" : "Reklam Bitti";
+            closeBtn.style.display = "inline-block";
+          }
+        }, 1000);
+
+        closeBtn.onclick = () => {
+          clearInterval(interval);
+          overlay.classList.remove("open");
+          if (onComplete) onComplete();
+        };
+      },
+    };
+
+    // =========================================================================
     // SES, MÜZİK VE TİTREŞİM YÖNETİMİ
     // =========================================================================
     let soundEnabled = true;
     let bgmEnabled = false;
-    let vibLevel = 1; // 0: kapalı, 1: orta, 2: güçlü
-    let skinMode = "default"; // "default" (3D Beveled) | "classic" (Düz)
-
+    let vibLevel = 1;
+    let skinMode = "default";
     let audioCtx = null;
     let bgmTimer = null;
 
@@ -487,9 +674,9 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.setValueAtTime(280, now);
         osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
-        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.setValueAtTime(0.13, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -498,23 +685,24 @@
       } catch (e) {}
     }
 
-    function playClearSound() {
+    function playClearSound(linesCount = 1) {
       if (!soundEnabled) return;
       try {
         const ctx = getAudioCtx();
         const now = ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, i) => {
+        const baseNotes = [523.25, 659.25, 783.99, 1046.5];
+        const boost = 1 + Math.min(linesCount - 1, 3) * 0.08;
+        baseNotes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + i * 0.045);
-          gain.gain.setValueAtTime(0.14, now + i * 0.045);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.18);
+          osc.frequency.setValueAtTime(freq * boost, now + i * 0.045);
+          gain.gain.setValueAtTime(0.15, now + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.2);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now + i * 0.045);
-          osc.stop(now + i * 0.045 + 0.18);
+          osc.stop(now + i * 0.045 + 0.2);
         });
       } catch (e) {}
     }
@@ -590,7 +778,6 @@
     }
 
     class BlockGameState {
-      // Screenshot 1'deki canlı Block Blast renk paleti
       static COLORS = [
         [244, 194, 34],  // Sarı
         [235, 130, 30],  // Turuncu
@@ -659,6 +846,7 @@
         this.combos = [["COMBO 0"], 0];
         this.placementsWithoutClear = 0;
         this.MAX_COMBO_STREAK = 3;
+        this.reviveUsed = false;
         this.comboNames = {
           1: "",
           2: "DOUBLE ",
@@ -799,25 +987,27 @@
 
       placeShape(shapeIdx, row, col) {
         if (!this.isValidPlacement(shapeIdx, row, col)) {
-          return { valid: false, newShapes: false, clearText: "" };
+          return { valid: false };
         }
 
         const shape = this.currentShapes[shapeIdx];
         const h = shape.form.length;
         const w = shape.form[0].length;
+        const placedCells = [];
 
         for (let i = 0; i < h; i++) {
           for (let j = 0; j < w; j++) {
             if (shape.form[i][j]) {
               this.grid[row + i][col + j] = shape.color;
+              placedCells.push({ r: row + i, c: col + j, color: shape.color });
             }
           }
         }
 
         this.currentShapes[shapeIdx] = 0;
-        const { linesCleared, clearText } = this.updateGrid();
+        const clearInfo = this.updateGrid();
 
-        if (linesCleared > 0) {
+        if (clearInfo.linesCleared > 0) {
           this.placementsWithoutClear = 0;
         } else {
           this.placementsWithoutClear += 1;
@@ -841,7 +1031,12 @@
           this.saveScore(this.highestScore);
         }
 
-        return { valid: true, newShapes: newShapesGenerated, linesCleared, clearText };
+        return {
+          valid: true,
+          newShapes: newShapesGenerated,
+          placedCells,
+          ...clearInfo,
+        };
       }
 
       updateGrid() {
@@ -861,11 +1056,27 @@
           if (colFull) colsToDelete.push(i);
         }
 
+        const clearedCells = [];
+        const seen = new Set();
         for (const r of rowsToDelete) {
-          for (let c = 0; c < 8; c++) this.grid[r][c] = 0;
+          for (let c = 0; c < 8; c++) {
+            const key = `${r},${c}`;
+            if (!seen.has(key) && this.grid[r][c]) {
+              seen.add(key);
+              clearedCells.push({ r, c, color: this.grid[r][c] });
+            }
+            this.grid[r][c] = 0;
+          }
         }
         for (const c of colsToDelete) {
-          for (let r = 0; r < 8; r++) this.grid[r][c] = 0;
+          for (let r = 0; r < 8; r++) {
+            const key = `${r},${c}`;
+            if (!seen.has(key) && this.grid[r][c]) {
+              seen.add(key);
+              clearedCells.push({ r, c, color: this.grid[r][c] });
+            }
+            this.grid[r][c] = 0;
+          }
         }
 
         let allClear = true;
@@ -913,7 +1124,30 @@
         }
 
         this.lastActionScore = this.score - scoreBefore;
-        return { linesCleared, clearText };
+        return {
+          linesCleared,
+          clearText,
+          rowsToDelete,
+          colsToDelete,
+          clearedCells,
+        };
+      }
+
+      reviveBoard() {
+        // Ortadaki 4x4 alanı temizle ve yeni uygun parçalar ver
+        const clearedCells = [];
+        for (let r = 2; r < 6; r++) {
+          for (let c = 2; c < 6; c++) {
+            if (this.grid[r][c]) {
+              clearedCells.push({ r, c, color: this.grid[r][c] });
+              this.grid[r][c] = 0;
+            }
+          }
+        }
+        this.reviveUsed = true;
+        this.gameOver = false;
+        this.currentShapes = this.generateValidShapes();
+        return clearedCells;
       }
 
       checkGameOver() {
@@ -969,6 +1203,7 @@
         this.comboStreak = false;
         this.combos = [["COMBO 0"], 0];
         this.placementsWithoutClear = 0;
+        this.reviveUsed = false;
         this.currentShapes = this.generateValidShapes();
         this.lastActionScore = 0;
         this.lastLinesCleared = 0;
@@ -977,7 +1212,7 @@
     }
 
     // =========================================================================
-    // 3D PARLAK BLOK ÇİZİMİ VE ARAYÜZ
+    // EFEKTLER VE ÇİZİM MOTORU
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -985,6 +1220,7 @@
     const settingsOverlay = document.getElementById("settingsOverlay");
     const gameOverOverlay = document.getElementById("gameOverOverlay");
     const finalScoreText = document.getElementById("finalScoreText");
+    const reviveBtn = document.getElementById("reviveBtn");
 
     const gameState = new BlockGameState();
     let chosenShape = -1;
@@ -993,8 +1229,64 @@
     let pointerY = 0;
     let currentPlacement = null;
     let shapeHitboxes = [];
-    let floatingTexts = [];
     let gameOverShown = false;
+
+    // Efekt Dizileri
+    let particles = [];
+    let lineFlashes = [];
+    let popCells = [];
+    let floatingTexts = [];
+    let shakeTime = 0;
+    let shakeIntensity = 0;
+    let displayedScore = 0;
+    let scorePulse = 1;
+
+    function spawnParticlesForCells(cells, layout) {
+      for (const cell of cells) {
+        const cx = layout.gridPosX + (cell.c + 0.5) * layout.squareSide;
+        const cy = layout.gridPosY + (cell.r + 0.5) * layout.squareSide;
+        for (let i = 0; i < 8; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2 + Math.random() * 5.5;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.5,
+            size: 4 + Math.random() * 5,
+            color: cell.color,
+            alpha: 1,
+            gravity: 0.18,
+          });
+        }
+      }
+    }
+
+    function spawnLineFlashes(rows, cols, layout) {
+      for (const r of rows) {
+        lineFlashes.push({
+          x: layout.gridPosX,
+          y: layout.gridPosY + r * layout.squareSide,
+          w: layout.gridSide,
+          h: layout.squareSide,
+          alpha: 0.9,
+        });
+      }
+      for (const c of cols) {
+        lineFlashes.push({
+          x: layout.gridPosX + c * layout.squareSide,
+          y: layout.gridPosY,
+          w: layout.squareSide,
+          h: layout.gridSide,
+          alpha: 0.9,
+        });
+      }
+    }
+
+    function triggerShake(intensity, frames = 12) {
+      shakeIntensity = intensity;
+      shakeTime = frames;
+    }
 
     function adjustColor(c, delta) {
       return `rgb(${Math.max(0, Math.min(255, c[0] + delta))}, ${Math.max(
@@ -1016,14 +1308,10 @@
         return;
       }
 
-      // 3D Parlak Eğimli (Beveled) Block Blast bloğu
       const b = Math.max(3, Math.floor(size * 0.14));
-
-      // Ana yüzey
       ctx.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
       ctx.fillRect(x, y, size, size);
 
-      // Üst parlak kenar
       ctx.fillStyle = adjustColor(color, 55);
       ctx.beginPath();
       ctx.moveTo(x, y);
@@ -1033,7 +1321,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Sol orta parlak kenar
       ctx.fillStyle = adjustColor(color, 25);
       ctx.beginPath();
       ctx.moveTo(x, y);
@@ -1043,7 +1330,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Sağ gölgeli kenar
       ctx.fillStyle = adjustColor(color, -35);
       ctx.beginPath();
       ctx.moveTo(x + size, y);
@@ -1053,7 +1339,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Alt koyu kenar
       ctx.fillStyle = adjustColor(color, -60);
       ctx.beginPath();
       ctx.moveTo(x, y + size);
@@ -1063,11 +1348,9 @@
       ctx.closePath();
       ctx.fill();
 
-      // İnce dış kontur
       ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
       ctx.lineWidth = 1;
       ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
-
       ctx.restore();
     }
 
@@ -1092,12 +1375,12 @@
 
     function getLayout() {
       const width = window.innerWidth;
-      const height = window.innerHeight;
-      const topArea = Math.max(105, Math.floor(height * 0.16));
-      const bottomArea = Math.max(145, Math.floor(height * 0.24));
+      const height = window.innerHeight - 54; // Banner reklam için alt boşluk
+      const topArea = Math.max(96, Math.floor(height * 0.16));
+      const bottomArea = Math.max(130, Math.floor(height * 0.23));
       const availH = height - topArea - bottomArea;
       const availW = width - 28;
-      const rawSide = Math.min(availH, availW, 520);
+      const rawSide = Math.min(availH, availW, 500);
       const squareSide = Math.floor(rawSide / 8);
       const gridSide = squareSide * 8;
       const gridPosX = Math.floor((width - gridSide) / 2);
@@ -1132,13 +1415,21 @@
     }
 
     function drawCenterScore(layout) {
-      const cx = layout.width / 2;
-      const cy = Math.max(66, layout.gridPosY * 0.56);
+      if (displayedScore < gameState.score) {
+        const diff = gameState.score - displayedScore;
+        displayedScore += Math.max(1, Math.ceil(diff * 0.2));
+        if (displayedScore > gameState.score) displayedScore = gameState.score;
+      } else if (displayedScore > gameState.score) {
+        displayedScore = gameState.score;
+      }
+      scorePulse += (1 - scorePulse) * 0.15;
 
-      // Skor arkasındaki parlak mavi elmas/baklava (Screenshot 1)
+      const cx = layout.width / 2;
+      const cy = Math.max(64, layout.gridPosY * 0.54);
+
       ctx.save();
-      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 46);
-      grad.addColorStop(0, "rgba(76, 175, 255, 0.75)");
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 48);
+      grad.addColorStop(0, "rgba(76, 175, 255, 0.8)");
       grad.addColorStop(1, "rgba(76, 175, 255, 0)");
       ctx.fillStyle = grad;
       ctx.translate(cx, cy);
@@ -1147,6 +1438,8 @@
       ctx.restore();
 
       ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scorePulse, scorePulse);
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 46px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.textAlign = "center";
@@ -1154,7 +1447,7 @@
       ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
       ctx.shadowBlur = 8;
       ctx.shadowOffsetY = 3;
-      ctx.fillText(String(gameState.score), cx, cy);
+      ctx.fillText(String(displayedScore), 0, 0);
       ctx.restore();
 
       highScoreText.textContent = String(gameState.highestScore);
@@ -1163,7 +1456,6 @@
     function drawBoard(layout) {
       const { gridPosX, gridPosY, gridSide, squareSide } = layout;
 
-      // Dış çerçeve
       ctx.save();
       roundRect(gridPosX - 6, gridPosY - 6, gridSide + 12, gridSide + 12, 12);
       ctx.fillStyle = "#2b3b75";
@@ -1172,13 +1464,11 @@
       ctx.strokeStyle = "#526ab5";
       ctx.stroke();
 
-      // İç lacivert zemin
       roundRect(gridPosX, gridPosY, gridSide, gridSide, 6);
       ctx.fillStyle = "#1b244a";
       ctx.fill();
       ctx.restore();
 
-      // Izgara hücre çizgileri
       ctx.strokeStyle = "#253161";
       ctx.lineWidth = 1.5;
       for (let i = 1; i < 8; i++) {
@@ -1193,7 +1483,6 @@
         ctx.stroke();
       }
 
-      // Yerleştirilmiş bloklar
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const color = gameState.grid[r][c];
@@ -1207,16 +1496,51 @@
           }
         }
       }
+
+      // Yerleştirme Pop Efekti
+      for (let i = popCells.length - 1; i >= 0; i--) {
+        const p = popCells[i];
+        p.alpha -= 0.08;
+        p.expand += 0.9;
+        if (p.alpha <= 0) {
+          popCells.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${p.alpha})`;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(
+          gridPosX + p.c * squareSide - p.expand / 2,
+          gridPosY + p.r * squareSide - p.expand / 2,
+          squareSide + p.expand,
+          squareSide + p.expand
+        );
+        ctx.restore();
+      }
+
+      // Satır / Sütun Parlama Efekti
+      for (let i = lineFlashes.length - 1; i >= 0; i--) {
+        const f = lineFlashes[i];
+        f.alpha -= 0.06;
+        if (f.alpha <= 0) {
+          lineFlashes.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        ctx.fillRect(f.x, f.y, f.w, f.h);
+        ctx.restore();
+      }
     }
 
     function drawTray(layout) {
       shapeHitboxes = [];
-      const trayTop = layout.gridPosY + layout.gridSide + 24;
+      const trayTop = layout.gridPosY + layout.gridSide + 20;
       const trayH = layout.height - trayTop;
       const slotW = Math.min(layout.width, 540) / 3;
       const trayStartX = (layout.width - slotW * 3) / 2;
-      const square = Math.max(16, Math.min(28, slotW / 5.8));
-      const cy = trayTop + trayH * 0.45;
+      const square = Math.max(15, Math.min(27, slotW / 5.9));
+      const cy = trayTop + trayH * 0.48;
 
       for (let idx = 0; idx < 3; idx++) {
         const shape = gameState.currentShapes[idx];
@@ -1238,7 +1562,6 @@
           h: trayH + 10,
         });
 
-        // Hafif gölge
         ctx.save();
         ctx.fillStyle = "rgba(10, 15, 35, 0.28)";
         for (let i = 0; i < h; i++) {
@@ -1268,11 +1591,9 @@
       const { gridPosX, gridPosY, squareSide } = layout;
       currentPlacement = computePlacement(layout, pointerX, pointerY);
 
-      // Tahta üzerinde önizleme gölgesi
       if (currentPlacement) {
         const { row, col } = currentPlacement;
-        const canPlace = gameState.isValidPlacement(chosenShape, row, col);
-        if (canPlace) {
+        if (gameState.isValidPlacement(chosenShape, row, col)) {
           for (let i = 0; i < shape.form.length; i++) {
             for (let j = 0; j < shape.form[0].length; j++) {
               if (shape.form[i][j]) {
@@ -1289,7 +1610,6 @@
         }
       }
 
-      // Parmağı/imleci takip eden parça
       const h = shape.form.length;
       const w = shape.form[0].length;
       const offsetY = isDragging ? -squareSide * 1.7 : 0;
@@ -1311,67 +1631,117 @@
       }
     }
 
-    function drawFloatingTexts() {
+    function drawParticlesAndTexts() {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha -= 0.025;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = `rgb(${p.color[0]},${p.color[1]},${p.color[2]})`;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        ctx.restore();
+      }
+
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
         const ft = floatingTexts[i];
-        ft.y -= 1.2;
-        ft.alpha -= 0.018;
+        ft.y -= 1.4;
+        ft.scale += (1 - ft.scale) * 0.18;
+        ft.alpha -= 0.016;
         if (ft.alpha <= 0) {
           floatingTexts.splice(i, 1);
           continue;
         }
         ctx.save();
         ctx.globalAlpha = ft.alpha;
-        ctx.font = "900 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.translate(ft.x, ft.y);
+        ctx.scale(ft.scale, ft.scale);
+        ctx.font = "900 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.textAlign = "center";
         ctx.fillStyle = "#ffe24a";
-        ctx.shadowColor = "rgba(0,0,0,0.5)";
-        ctx.shadowBlur = 6;
-        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.strokeStyle = "#3b1c7a";
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, 0, 0);
+        ctx.fillText(ft.text, 0, 0);
         ctx.restore();
       }
     }
 
     function tryPlaceChosen() {
       if (chosenShape === -1 || gameState.gameOver || !currentPlacement) return;
+      const layout = getLayout();
       const res = gameState.placeShape(
         chosenShape,
         currentPlacement.row,
         currentPlacement.col
       );
       if (res.valid) {
+        // Yerleştirme pop efekti
+        for (const cell of res.placedCells) {
+          popCells.push({ r: cell.r, c: cell.c, alpha: 0.9, expand: 0 });
+        }
+
         if (res.linesCleared > 0) {
-          playClearSound();
-          triggerVibrate(30);
-          const layout = getLayout();
+          playClearSound(res.linesCleared);
+          triggerVibrate(28);
+          scorePulse = 1.28;
+          spawnParticlesForCells(res.clearedCells, layout);
+          spawnLineFlashes(res.rowsToDelete, res.colsToDelete, layout);
+          if (res.linesCleared >= 2) {
+            triggerShake(res.linesCleared * 3.5, 14);
+          } else {
+            triggerShake(3, 8);
+          }
           floatingTexts.push({
             text: res.clearText || `COMBO ${gameState.combos[1]}`,
             x: layout.width / 2,
             y: layout.gridPosY + layout.gridSide / 2,
             alpha: 1,
+            scale: 1.5,
           });
         } else {
           playPlaceSound();
-          triggerVibrate(12);
+          triggerVibrate(10);
         }
         chosenShape = -1;
         currentPlacement = null;
       }
     }
 
-    function restartGame() {
-      gameState.reset();
-      chosenShape = -1;
-      isDragging = false;
-      currentPlacement = null;
-      floatingTexts = [];
-      gameOverShown = false;
-      gameOverOverlay.classList.remove("open");
-      settingsOverlay.classList.remove("open");
+    function restartGame(skipAd = false) {
+      const doReset = () => {
+        gameState.reset();
+        displayedScore = 0;
+        chosenShape = -1;
+        isDragging = false;
+        currentPlacement = null;
+        floatingTexts = [];
+        particles = [];
+        lineFlashes = [];
+        popCells = [];
+        gameOverShown = false;
+        gameOverOverlay.classList.remove("open");
+        settingsOverlay.classList.remove("open");
+      };
+
+      if (!skipAd) {
+        AdManager.gamesPlayed++;
+        if (AdManager.gamesPlayed % 2 === 0) {
+          AdManager.showAd("interstitial", 3, doReset);
+          return;
+        }
+      }
+      doReset();
     }
 
     // =========================================================================
-    // KONTROLLER (Dokunmatik + Fare + Klavye)
+    // KONTROLLER
     // =========================================================================
     canvas.addEventListener("pointerdown", (e) => {
       e.preventDefault();
@@ -1409,9 +1779,7 @@
       pointerY = e.clientY;
       if (isDragging && chosenShape !== -1) {
         currentPlacement = computePlacement(getLayout(), pointerX, pointerY);
-        if (currentPlacement) {
-          tryPlaceChosen();
-        }
+        if (currentPlacement) tryPlaceChosen();
         isDragging = false;
         chosenShape = -1;
       }
@@ -1422,7 +1790,7 @@
         if (settingsOverlay.classList.contains("open")) {
           settingsOverlay.classList.remove("open");
         } else {
-          restartGame();
+          restartGame(true);
         }
         return;
       }
@@ -1447,7 +1815,7 @@
     });
 
     // =========================================================================
-    // AYARLAR VE OYUN SONU BUTONLARI
+    // BUTONLAR
     // =========================================================================
     document.getElementById("settingsBtn").addEventListener("click", () => {
       settingsOverlay.classList.add("open");
@@ -1495,8 +1863,21 @@
       updateVibUI();
     });
 
-    document.getElementById("replayBtn").addEventListener("click", restartGame);
-    document.getElementById("playAgainBtn").addEventListener("click", restartGame);
+    document.getElementById("replayBtn").addEventListener("click", () => restartGame(true));
+    document.getElementById("playAgainBtn").addEventListener("click", () => restartGame(false));
+
+    reviveBtn.addEventListener("click", () => {
+      AdManager.showAd("rewarded", 5, () => {
+        const cleared = gameState.reviveBoard();
+        gameOverShown = false;
+        gameOverOverlay.classList.remove("open");
+        const layout = getLayout();
+        spawnParticlesForCells(cleared, layout);
+        playClearSound(2);
+        triggerShake(6, 12);
+        showToast("4×4 Alan Temizlendi! Devam Et!");
+      });
+    });
 
     document.getElementById("skinBtn").addEventListener("click", () => {
       skinMode = skinMode === "default" ? "classic" : "default";
@@ -1518,12 +1899,19 @@
     function loop() {
       const layout = getLayout();
 
-      // Arka plan gradient (Screenshot 1)
-      const bg = ctx.createLinearGradient(0, 0, 0, layout.height);
+      ctx.save();
+      if (shakeTime > 0) {
+        const dx = (Math.random() - 0.5) * shakeIntensity;
+        const dy = (Math.random() - 0.5) * shakeIntensity;
+        ctx.translate(dx, dy);
+        shakeTime--;
+      }
+
+      const bg = ctx.createLinearGradient(0, 0, 0, window.innerHeight);
       bg.addColorStop(0, "#3c5090");
       bg.addColorStop(1, "#33457d");
       ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, layout.width, layout.height);
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
       drawCenterScore(layout);
       drawBoard(layout);
@@ -1533,11 +1921,13 @@
         drawDraggedPiece(layout);
       }
 
-      drawFloatingTexts();
+      drawParticlesAndTexts();
+      ctx.restore();
 
       if (gameState.gameOver && !gameOverShown) {
         gameOverShown = true;
         finalScoreText.textContent = String(gameState.score);
+        reviveBtn.style.display = gameState.reviveUsed ? "none" : "flex";
         setTimeout(() => {
           if (gameState.gameOver) gameOverOverlay.classList.add("open");
         }, 450);
@@ -1550,3 +1940,4 @@
   </script>
 </body>
 </html>
+
