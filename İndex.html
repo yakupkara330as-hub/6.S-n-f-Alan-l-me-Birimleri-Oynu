@@ -321,13 +321,13 @@
       flex-shrink: 0;
     }
 
-    /* Reklam Engelleme Penceresi (99,98 TL) */
+    /* Reklam Engelleme Penceresi (199,999 TL) */
     .noads-hero {
       text-align: center;
       margin-bottom: 14px;
     }
     .noads-price {
-      font-size: 34px;
+      font-size: 32px;
       font-weight: 900;
       color: #ffe24a;
       text-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
@@ -377,7 +377,7 @@
       background: linear-gradient(180deg, #f7b818 0%, #df940b 100%);
       box-shadow: 0 5px 0 #a86b04, inset 0 2px 0 rgba(255, 255, 255, 0.45);
       color: #fff;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       cursor: pointer;
       text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
@@ -614,7 +614,7 @@
     </div>
   </div>
 
-  <!-- Reklam Engelleme Penceresi (99,98 TL) -->
+  <!-- Reklam Engelleme Penceresi (199,999 TL) -->
   <div id="noAdsOverlay" class="modal-overlay">
     <div class="modal-card">
       <div class="modal-header">
@@ -623,7 +623,7 @@
       </div>
       <div class="modal-inner">
         <div class="noads-hero">
-          <div class="noads-price">99,98 TL</div>
+          <div class="noads-price">199,999 TL</div>
           <div class="noads-sub">Tek seferlik ödeme · Ömür boyu geçerli</div>
         </div>
 
@@ -646,7 +646,7 @@
           </li>
         </ul>
 
-        <button id="buyNoAdsBtn">99,98 TL · Satın Al</button>
+        <button id="buyNoAdsBtn">199,999 TL · Satın Al</button>
       </div>
     </div>
   </div>
@@ -788,7 +788,7 @@
           banner.style.display = "flex";
           noAdsBtn.classList.remove("vip");
           noAdsBtnText.textContent = "NO ADS";
-          buyBtn.textContent = "99,98 TL · Satın Al";
+          buyBtn.textContent = "199,999 TL · Satın Al";
           reviveText.textContent = "▶ Reklam İzle & Devam Et";
         }
       },
@@ -839,58 +839,93 @@
     AdManager.applyUI();
 
     // =========================================================================
-    // ÖZEL SONSUZ DÖNGÜ MÜZİK (BGM) & SES EFEKTLERİ
+    // YUMUŞAK LO-FI ELEKTRİK PİYANO SONSUZ DÖNGÜ MÜZİK (BGM) & SES EFEKTLERİ
     // =========================================================================
     let soundEnabled = true;
     let bgmEnabled = true;
     let vibLevel = 1;
     let skinMode = "default";
     let audioCtx = null;
+    let bgmFilter = null;
     let bgmTimer = null;
     let bgmStep = 0;
 
     function getAudioCtx() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        bgmFilter = audioCtx.createBiquadFilter();
+        bgmFilter.type = "lowpass";
+        bgmFilter.frequency.value = 1450; // Sıcak ve yumuşak lo-fi tınısı
+        bgmFilter.connect(audioCtx.destination);
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
       return audioCtx;
     }
 
-    function playNote(ctx, freq, startTime, duration, type, volume) {
+    // Yumuşak Elektrik Piyano (Rhodes tarzı) nota sentezleyici
+    function playWarmKey(ctx, freq, startTime, duration, volume) {
+      if (!freq) return;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * 2, startTime); // Hafif harmonik sıcaklık
+
+      const subGain = ctx.createGain();
+      subGain.gain.value = 0.14;
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+      osc1.connect(gain);
+      osc2.connect(subGain);
+      subGain.connect(gain);
+      gain.connect(bgmFilter);
+
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(startTime + duration + 0.05);
+      osc2.stop(startTime + duration + 0.05);
+    }
+
+    function playSoftBass(ctx, freq, startTime, duration, volume) {
       if (!freq) return;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = type;
+      osc.type = "sine";
       osc.frequency.setValueAtTime(freq, startTime);
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.linearRampToValueAtTime(volume, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(bgmFilter);
       osc.start(startTime);
-      osc.stop(startTime + duration + 0.02);
+      osc.stop(startTime + duration + 0.05);
     }
 
-    // 32 adımlık rahatlatıcı, neşeli sonsuz döngü puzzle müziği
-    const BGM_MELODY = [
-      523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
-      440.00, 0, 523.25, 659.25, 587.33, 0, 0, 0,
-      659.25, 0, 783.99, 659.25, 587.33, 0, 523.25, 0,
-      440.00, 523.25, 587.33, 0, 523.25, 0, 0, 0,
-    ];
-    const BGM_BASS = [
-      130.81, 0, 0, 0, 196.00, 0, 0, 0,
-      174.61, 0, 0, 0, 146.83, 0, 196.00, 0,
-      164.81, 0, 0, 0, 220.00, 0, 0, 0,
-      174.61, 0, 196.00, 0, 130.81, 0, 0, 0,
-    ];
-    const BGM_CHORDS = {
-      0: [261.63, 329.63, 392.00],  // C Maj
-      8: [220.00, 261.63, 329.63],  // A Min
-      16: [174.61, 220.00, 261.63], // F Maj
-      24: [196.00, 246.94, 293.66], // G Maj
+    // 32 adımlık huzurlu Fmaj7 -> Em7 -> Dm7 -> Cmaj7 akor yürüyüşü
+    const LOFI_CHORDS = {
+      0:  [349.23, 440.00, 523.25, 659.25], // Fmaj7
+      8:  [329.63, 392.00, 493.88, 587.33], // Em7
+      16: [293.66, 349.23, 440.00, 523.25], // Dm7
+      24: [261.63, 329.63, 392.00, 493.88], // Cmaj7
     };
+    const LOFI_BASS = {
+      0: 174.61, 4: 174.61,
+      8: 164.81, 12: 164.81,
+      16: 146.83, 20: 146.83,
+      24: 130.81, 28: 196.00,
+    };
+    const LOFI_MELODY = [
+      0, 659.25, 0, 783.99, 659.25, 0, 523.25, 0,
+      0, 587.33, 0, 659.25, 587.33, 0, 493.88, 0,
+      0, 523.25, 0, 659.25, 587.33, 0, 440.00, 0,
+      0, 493.88, 523.25, 0, 659.25, 0, 523.25, 0,
+    ];
 
     function startBGM() {
       if (!bgmEnabled || bgmTimer) return;
@@ -901,23 +936,23 @@
           const now = ctx.currentTime;
           const idx = bgmStep % 32;
 
-          // Melodi (Yumuşak kalimba/marimba tınısı)
-          if (BGM_MELODY[idx]) {
-            playNote(ctx, BGM_MELODY[idx], now, 0.28, "triangle", 0.055);
-          }
-          // Bas hattı
-          if (BGM_BASS[idx]) {
-            playNote(ctx, BGM_BASS[idx], now, 0.45, "sine", 0.065);
-          }
-          // Arka plan akor pedi
-          if (BGM_CHORDS[idx]) {
-            BGM_CHORDS[idx].forEach((f) => {
-              playNote(ctx, f, now, 1.8, "sine", 0.018);
+          // Sıcak arpejli akorlar
+          if (LOFI_CHORDS[idx]) {
+            LOFI_CHORDS[idx].forEach((f, i) => {
+              playWarmKey(ctx, f, now + i * 0.05, 2.3, 0.022);
             });
+          }
+          // Yumuşak bas
+          if (LOFI_BASS[idx]) {
+            playSoftBass(ctx, LOFI_BASS[idx], now, 1.1, 0.06);
+          }
+          // Narin melodi
+          if (LOFI_MELODY[idx]) {
+            playWarmKey(ctx, LOFI_MELODY[idx], now, 0.65, 0.042);
           }
           bgmStep++;
         } catch (e) {}
-      }, 260);
+      }, 310);
     }
 
     function stopBGM() {
@@ -927,7 +962,6 @@
       }
     }
 
-    // Tarayıcı kuralı gereği ilk dokunuşta müziği otomatik başlat
     function unlockAudio() {
       getAudioCtx();
       if (bgmEnabled) startBGM();
@@ -964,7 +998,16 @@
         const baseNotes = [523.25, 659.25, 783.99, 1046.5];
         const boost = 1 + Math.min(linesCount - 1, 3) * 0.08;
         baseNotes.forEach((freq, i) => {
-          playNote(ctx, freq * boost, now + i * 0.045, 0.2, "triangle", 0.14);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq * boost, now + i * 0.045);
+          gain.gain.setValueAtTime(0.13, now + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.045);
+          osc.stop(now + i * 0.045 + 0.22);
         });
       } catch (e) {}
     }
